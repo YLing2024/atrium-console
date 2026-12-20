@@ -12,6 +12,7 @@
  * 应用下一帧 / 重新拉取一次。KPI 迷你趋势用页面内的滚动缓冲（最多 60 个快照），首帧用
  * SSE 自带的 history 补齐 CPU / 内存；没有历史列的指标等页面积累后自然成形。
  * 磁盘 KPI 主数字取最满的挂载点，卡内逐盘列出用量条；网速 KPI 直接给实时 ↓/↑。
+ * Swap KPI 只展示普通 swap（不含 zram）；内存 KPI 把已用拆成普通内存 + zram 物理占用。
  * 失败单元 / 最近登录 / 告警规则不在本页展示：告警由外部看门狗负责。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,9 +27,11 @@ import type {
 } from '../api';
 import { fmtBytes, fmtDuration, fmtRate } from '../format';
 import {
+  memoryBreakdown,
   monitorRangeSpec,
   pickBusiestDisk,
   stallTone,
+  swapSummary,
   thresholdTone,
   type MonitorRange
 } from '../monitor';
@@ -69,12 +72,12 @@ function numOrNull(value: unknown): number | null {
 /** 从一份系统快照里取出六条迷你趋势各自的当前值。 */
 function sparkSampleOf(data: SystemData | null | undefined): SparkSample {
   const disk = pickBusiestDisk(data?.disks, data?.disk);
-  const swapTotal = numOrNull(data?.memory?.swapTotal);
+  const swap = swapSummary(data?.memory);
   return {
     cpu: numOrNull(data?.cpu?.usage_percent),
     mem: numOrNull(data?.memory?.percent),
     disk: numOrNull(disk?.percent),
-    swap: swapTotal != null && swapTotal > 0 ? numOrNull(data?.memory?.swapPercent) : null,
+    swap: swap.enabled ? swap.percent : null,
     stall: numOrNull(data?.stall_score),
     netRx: numOrNull(data?.network?.rx_rate)
   };
@@ -451,9 +454,21 @@ export default function System({ active }: { active: boolean }) {
   const cpuTone = thresholdTone(cpu?.usage_percent, 70, 85);
   const memTone = thresholdTone(memory?.percent, 80, 90);
   const diskTone = thresholdTone(busyDisk?.percent, 75, 85);
-  const swapTotal = numOrNull(memory?.swapTotal);
-  const swapPercent = swapTotal != null && swapTotal > 0 ? numOrNull(memory?.swapPercent) : null;
-  const swapTone = thresholdTone(swapPercent, 50, 80);
+  const memSplit = memoryBreakdown(memory);
+  const swap = swapSummary(memory);
+  const swapTone = thresholdTone(swap.percent, 50, 80);
+  const zramSwapConfigured = numOrNull(memory?.zram?.swapTotal) ?? 0;
+  const memDetail = memSplit.hasZram
+    ? `普通 ${fmtBytes(memSplit.usedWithoutZram)} + zram ${fmtBytes(memSplit.zramUsed)} / ${fmtBytes(memSplit.total)}`
+    : `${fmtBytes(memSplit.used)} / ${fmtBytes(memSplit.total)}`;
+  const swapValue = !swap.known ? '—' : !swap.enabled ? '未启用' : pct1(swap.percent);
+  const swapDetail = !swap.known
+    ? '—'
+    : !swap.enabled
+      ? zramSwapConfigured > 0
+        ? '仅 zram，已计入内存'
+        : '无普通 swap'
+      : `${fmtBytes(swap.used)} / ${fmtBytes(swap.total)}`;
 
   const sparkCpu = spark.map((sample) => sample.cpu);
   const sparkMem = spark.map((sample) => sample.mem);
@@ -544,21 +559,16 @@ export default function System({ active }: { active: boolean }) {
             document.getElementById('monitor-processes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
           value={memory?.percent == null ? '—' : pct1(memory.percent)}
-          detail={`${fmtBytes(memory?.used)} / ${fmtBytes(memory?.total)}`}
+          detail={memDetail}
           spark={sparkMem}
           tone={memTone}
         >
           <div className="monitor-memory-extra">
             <span>可用 {fmtBytes(memory?.available)}</span>
             <span>缓存 {fmtBytes(memory?.buffCache)}</span>
-            <span>
-              Swap{' '}
-              {swapTotal == null
-                ? '—'
-                : swapTotal === 0
-                  ? '未启用'
-                  : `${fmtBytes(memory?.swapUsed)} / ${fmtBytes(memory?.swapTotal)}`}
-            </span>
+            {memSplit.hasZram && memSplit.zramOrigSize > 0 && (
+              <span>zram 压缩前 {fmtBytes(memSplit.zramOrigSize)}</span>
+            )}
           </div>
         </KpiCard>
         <KpiCard
@@ -609,14 +619,8 @@ export default function System({ active }: { active: boolean }) {
         </KpiCard>
         <KpiCard
           label="Swap"
-          value={swapPercent == null ? '—' : pct1(swapPercent)}
-          detail={
-            swapTotal == null
-              ? '—'
-              : swapTotal === 0
-                ? '未启用'
-                : `${fmtBytes(memory?.swapUsed)} / ${fmtBytes(memory?.swapTotal)}`
-          }
+          value={swapValue}
+          detail={swapDetail}
           spark={sparkSwap}
           tone={swapTone}
         />

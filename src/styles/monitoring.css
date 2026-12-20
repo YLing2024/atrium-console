@@ -326,7 +326,7 @@
   transition: height 150ms ease, background 150ms ease;
 }
 
-/* 内存卡的三个细项：可用 / 缓存 / Swap。 */
+/* 内存卡的细项：可用 / 缓存 / zram 压缩前（无 zram 时只显示前两项）。 */
 .monitor-memory-extra {
   display: flex;
   flex-wrap: wrap;

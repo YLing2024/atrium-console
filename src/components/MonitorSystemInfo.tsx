@@ -9,6 +9,7 @@ import { Card, Descriptions, Typography } from 'antd';
 import type { DescriptionsProps } from 'antd';
 import type { SystemInfoResponse } from '../api';
 import { fmtBytes, fmtDateTime, fmtDuration } from '../format';
+import { memoryBreakdown, swapSummary } from '../monitor';
 
 export interface MonitorSystemInfoProps {
   info: SystemInfoResponse | null;
@@ -27,6 +28,24 @@ function orDash(value: string | number | null | undefined): string {
  */
 export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoProps) {
   const addresses = Array.isArray(info?.addresses) ? info.addresses : [];
+  const memSplit = memoryBreakdown(info?.memory);
+  const swap = info?.swap
+    ? swapSummary({ swapTotal: info.swap.total, swapUsed: info.swap.used })
+    : swapSummary(null);
+  const memText =
+    info?.memory?.used == null || info.memory.total == null
+      ? '—'
+      : memSplit.hasZram
+        ? `普通 ${fmtBytes(memSplit.usedWithoutZram)} + zram ${fmtBytes(memSplit.zramUsed)} / ${fmtBytes(memSplit.total)}` +
+          (memSplit.zramOrigSize > 0 ? `（压缩前 ${fmtBytes(memSplit.zramOrigSize)}）` : '')
+        : `${fmtBytes(info.memory.used)} / ${fmtBytes(info.memory.total)}`;
+  const swapText = !swap.known
+    ? '—'
+    : !swap.enabled
+      ? memSplit.zramUsed > 0
+        ? '未启用（zram 已计入内存）'
+        : '未启用'
+      : `${fmtBytes(swap.used)} / ${fmtBytes(swap.total)}`;
   const items: DescriptionsProps['items'] = [
     { key: 'os', label: '系统', children: orDash(info?.os) },
     { key: 'kernel', label: '内核', children: orDash(info?.kernel) },
@@ -62,22 +81,8 @@ export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoPr
         ? info.load.map((v) => Number(v).toFixed(2)).join(' / ')
         : '—'
     },
-    {
-      key: 'mem',
-      label: '内存已用 / 总量',
-      children:
-        info?.memory?.used == null || info.memory.total == null
-          ? '—'
-          : `${fmtBytes(info.memory.used)} / ${fmtBytes(info.memory.total)}`
-    },
-    {
-      key: 'swap',
-      label: 'Swap 已用 / 总量',
-      children:
-        info?.swap?.total == null
-          ? '—'
-          : `${fmtBytes(info.swap.used ?? 0)} / ${fmtBytes(info.swap.total)}`
-    }
+    { key: 'mem', label: '内存已用 / 总量', children: memText },
+    { key: 'swap', label: 'Swap 已用 / 总量', children: swapText }
   ];
 
   return (
