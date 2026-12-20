@@ -296,16 +296,37 @@ export interface CpuInfo {
 
 export interface MemoryInfo {
   percent?: number;
+  /** 物理内存已用（total − available，包含 zram 物理占用），字节 */
   used?: number;
   available?: number;
   buffCache?: number;
   free?: number;
   total?: number;
+  /** 普通 swap（非 zram，通常是 swapfile）容量 / 已用 / 剩余，字节 */
   swapTotal?: number;
   swapUsed?: number;
   swapFree?: number;
   swapPercent?: number;
-  zram?: { used?: number; total?: number } | null;
+  /** zram 压缩数据实际占用的物理内存（字节）；无 zram 为 0 */
+  zramUsed?: number;
+  /** 物理内存已用中剔除 zram 后的普通内存（字节） */
+  usedWithoutZram?: number;
+  /** 首选 zram 设备明细；无 zram 为 null */
+  zram?: {
+    /** 逻辑容量（disksize），字节 */
+    total?: number;
+    /** 实际占用的物理内存（mm_stat mem_used_total），字节 */
+    used?: number;
+    /** 压缩前数据量，字节 */
+    origSize?: number;
+    /** 压缩后数据量，字节 */
+    comprSize?: number;
+    algorithm?: string | null;
+    /** zram 作为 swap 的逻辑容量（/proc/swaps），字节；不计入 memory.swap* */
+    swapTotal?: number;
+    /** zram 作为 swap 的已用（/proc/swaps），字节；不计入 memory.swap* */
+    swapUsed?: number;
+  } | null;
 }
 
 export interface NetworkInfo {
@@ -558,7 +579,20 @@ export interface SystemInfoResponse {
   load?: number[];
   cpuModel?: string;
   cpuCores?: number;
-  memory?: { total?: number; available?: number; used?: number; cached?: number };
+  memory?: {
+    total?: number;
+    available?: number;
+    /** 已用内存（含 zram 物理占用），字节 */
+    used?: number;
+    cached?: number;
+    /** zram 实际占用物理内存（字节）；无 zram 为 0 */
+    zramUsed?: number;
+    /** 已用内存剔除 zram 后的普通内存（字节） */
+    usedWithoutZram?: number;
+    /** 首选 zram 压缩前数据量（字节）；无 zram 为 0 */
+    zramOrigSize?: number;
+  };
+  /** 普通 swap（非 zram，通常是 swapfile）：字节 total / used */
   swap?: { total?: number; used?: number };
   disks?: SystemDiskInfo[];
   /** 本机公网 IPv4，默认出口在前；无公网地址时为空数组 */

@@ -70,6 +70,106 @@ export function trendMetricSpec(id: TrendMetric): TrendMetricSpec {
   return MONITOR_METRICS.find((item) => item.id === id) ?? MONITOR_METRICS[0];
 }
 
+/** 内存拆分的输入：SSE `memory` 与 `system/info` 的 `memory` 都满足该结构。 */
+export interface MemoryLike {
+  used?: number | null;
+  total?: number | null;
+  zramUsed?: number | null;
+  usedWithoutZram?: number | null;
+  zramOrigSize?: number | null;
+  zram?: {
+    used?: number | null;
+    origSize?: number | null;
+  } | null;
+}
+
+/** 内存拆分结果；`zramUsed` 为 0 时 `hasZram=false`，UI 不显示多余 zram 项。 */
+export interface MemoryBreakdown {
+  used: number | null;
+  total: number | null;
+  zramUsed: number;
+  usedWithoutZram: number | null;
+  zramOrigSize: number;
+  hasZram: boolean;
+}
+
+function finiteOrNull(value: number | null | undefined): number | null {
+  if (value == null) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function nonNegative(value: number | null | undefined): number {
+  const n = finiteOrNull(value);
+  return n == null || n < 0 ? 0 : n;
+}
+
+/**
+ * 把内存已用拆成普通内存与 zram 物理占用。
+ * 新后端直接给 `zramUsed` / `usedWithoutZram`；旧后端只有 `zram.used` 时回退推导，
+ * `usedWithoutZram` 始终夹在 0 以上。
+ * @param memory SSE `memory` 或 `system/info` 的 `memory`
+ */
+export function memoryBreakdown(memory: MemoryLike | null | undefined): MemoryBreakdown {
+  const used = finiteOrNull(memory?.used);
+  const total = finiteOrNull(memory?.total);
+  const zramUsed = nonNegative(memory?.zramUsed ?? memory?.zram?.used);
+  let usedWithoutZram = finiteOrNull(memory?.usedWithoutZram);
+  if (usedWithoutZram == null && used != null) {
+    usedWithoutZram = Math.max(0, used - zramUsed);
+  } else if (usedWithoutZram != null) {
+    usedWithoutZram = Math.max(0, usedWithoutZram);
+  }
+  const zramOrigSize = nonNegative(memory?.zramOrigSize ?? memory?.zram?.origSize);
+  return {
+    used,
+    total,
+    zramUsed,
+    usedWithoutZram,
+    zramOrigSize,
+    hasZram: zramUsed > 0
+  };
+}
+
+/** Swap 展示所需字段；只读普通 swap（不含 zram）。 */
+export interface SwapLike {
+  swapTotal?: number | null;
+  swapUsed?: number | null;
+  swapPercent?: number | null;
+}
+
+/** Swap KPI 摘要：`known=false` 表示字段缺失，`enabled=false` 表示没有普通 swap。 */
+export interface SwapSummary {
+  known: boolean;
+  enabled: boolean;
+  total: number | null;
+  used: number | null;
+  percent: number | null;
+}
+
+/**
+ * 计算普通 swap 摘要：只消费 `memory.swap*`，绝不回退到 `zram.swap*`。
+ * `total=0`（例如只有 zram）时 `enabled=false`、`percent=null`，由 UI 显示「未启用」。
+ * @param memory SSE `memory`
+ */
+export function swapSummary(memory: SwapLike | null | undefined): SwapSummary {
+  const total = finiteOrNull(memory?.swapTotal);
+  if (total == null || total < 0) {
+    return { known: false, enabled: false, total: null, used: null, percent: null };
+  }
+  if (total === 0) {
+    return { known: true, enabled: false, total: 0, used: 0, percent: null };
+  }
+  const usedRaw = finiteOrNull(memory?.swapUsed);
+  const used = Math.max(0, Math.min(total, usedRaw ?? 0));
+  const percentRaw = finiteOrNull(memory?.swapPercent);
+  const percent =
+    percentRaw == null
+      ? Math.round((used / total) * 1000) / 10
+      : Math.max(0, Math.min(100, percentRaw));
+  return { known: true, enabled: true, total, used, percent };
+}
+
 /**
  * 阈值分级：只有越过预警线才变色，避免常态页面出现状态色。
  * @param value 当前值

@@ -8,11 +8,13 @@ import {
   diskMountSummaries,
   formatTrendTick,
   loadavgText,
+  memoryBreakdown,
   monitorRangeSpec,
   pickBusiestDisk,
   pickRootDisk,
   pressureTone,
   stallTone,
+  swapSummary,
   thresholdTone,
   trendMetricSpec,
   withAlpha
@@ -164,4 +166,86 @@ test('trendMetricSpec：五个指标取列与单位正确，未知值回退 CPU'
   assert.equal(trendMetricSpec('diskio').unit, 'rate');
   // @ts-expect-error 运行时防御：未知值回退 CPU
   assert.equal(trendMetricSpec('nope').id, 'cpu');
+});
+
+
+test('memoryBreakdown：有 zram 时拆分普通内存与 zram 物理占用', () => {
+  const G = 1024 ** 3;
+  const split = memoryBreakdown({
+    used: 5.5 * G,
+    total: 16 * G,
+    zramUsed: 0.5 * G,
+    usedWithoutZram: 5 * G,
+    zram: { used: 0.5 * G, origSize: 1.5 * G }
+  });
+  assert.equal(split.hasZram, true);
+  assert.equal(split.used, 5.5 * G);
+  assert.equal(split.total, 16 * G);
+  assert.equal(split.zramUsed, 0.5 * G);
+  assert.equal(split.usedWithoutZram, 5 * G);
+  assert.equal(split.zramOrigSize, 1.5 * G);
+});
+
+test('memoryBreakdown：无 zram 时 hasZram=false，普通内存等于已用', () => {
+  const split = memoryBreakdown({
+    used: 8 * 1024 ** 3,
+    total: 16 * 1024 ** 3,
+    zramUsed: 0,
+    usedWithoutZram: 8 * 1024 ** 3,
+    zram: null
+  });
+  assert.equal(split.hasZram, false);
+  assert.equal(split.zramUsed, 0);
+  assert.equal(split.usedWithoutZram, 8 * 1024 ** 3);
+  assert.equal(split.zramOrigSize, 0);
+});
+
+test('memoryBreakdown：旧后端缺 zramUsed/usedWithoutZram 时由 zram.used 推导并夹住下限', () => {
+  const G = 1024 ** 3;
+  const fallback = memoryBreakdown({
+    used: 5.5 * G,
+    total: 16 * G,
+    zram: { used: 0.5 * G, origSize: 1.5 * G }
+  });
+  assert.equal(fallback.zramUsed, 0.5 * G);
+  assert.equal(fallback.usedWithoutZram, 5 * G);
+  assert.equal(fallback.hasZram, true);
+  assert.equal(fallback.zramOrigSize, 1.5 * G);
+
+  const clamped = memoryBreakdown({ used: 100, zramUsed: 500, usedWithoutZram: -20 });
+  assert.equal(clamped.usedWithoutZram, 0);
+});
+
+test('swapSummary：只取普通 swap，仅 zram 时显示未启用', () => {
+  const onlyZram = swapSummary({
+    swapTotal: 0,
+    swapUsed: 0,
+    swapPercent: 0,
+    // 即使调用方多传 zram 字段，本函数也不读取（类型上没有该字段）
+    zram: { swapTotal: 8 * 1024 ** 3, swapUsed: 1.5 * 1024 ** 3 }
+  } as Parameters<typeof swapSummary>[0]);
+  assert.deepEqual(onlyZram, {
+    known: true,
+    enabled: false,
+    total: 0,
+    used: 0,
+    percent: null
+  });
+
+  const enabled = swapSummary({ swapTotal: 4 * 1024 ** 3, swapUsed: 1024 ** 3, swapPercent: 25 });
+  assert.deepEqual(enabled, {
+    known: true,
+    enabled: true,
+    total: 4 * 1024 ** 3,
+    used: 1024 ** 3,
+    percent: 25
+  });
+
+  const derived = swapSummary({ swapTotal: 4000, swapUsed: 1000 });
+  assert.equal(derived.percent, 25);
+
+  const unknown = swapSummary({});
+  assert.equal(unknown.known, false);
+  assert.equal(unknown.enabled, false);
+  assert.equal(unknown.percent, null);
 });
