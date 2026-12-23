@@ -19,7 +19,7 @@ import { remainingFromExpiresAt } from '../toolStatus';
 const TOOL_ENTRIES: Record<string, string> = {
   bitwarden: '把主密码换成 session，供服务器上的 bw CLI 使用',
   inbox: '收发一次性内容（文本/文件），读完即焚',
-  mail: '用服务器上的邮箱手动发一封邮件'
+  push: '把消息推送到飞书、邮箱或 NTFY'
 };
 
 /** 外链工具直接开新窗口；其余走独立子页。 */
@@ -31,10 +31,10 @@ function openTool(tool: ToolItem) {
   navigate(`/tools/${tool.id}`);
 }
 
-/** 列表右侧状态：未配置 / 已锁定为灰，已解锁为绿并附剩余时间；发邮件只看是否已配置。 */
+/** 列表右侧状态：未配置 / 已锁定为灰，已解锁为绿并附剩余时间；推送工具只看是否已配置。 */
 function ToolStatus({ tool }: { tool: ToolItem }) {
   if (tool.url) return <Tag color="processing">新窗口打开</Tag>;
-  if (tool.id === 'mail') {
+  if (tool.id === 'push') {
     return tool.configured ? <Tag color="success">可用</Tag> : <Tag>未配置</Tag>;
   }
   if (!tool.configured) return <Tag>未配置</Tag>;
