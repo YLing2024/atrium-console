@@ -20,11 +20,12 @@ test('parseRoute：各 Tab 路径映射到既有 section id', () => {
   assert.deepEqual(parseRoute('/tools'), { section: 'tools' });
 });
 
-test('parseRoute：/tools/bitwarden 与 /tools/mail 解析为工具子页', () => {
+test('parseRoute：/tools/bitwarden 与 /tools/push 解析为工具子页', () => {
   assert.deepEqual(parseRoute('/tools/bitwarden'), { section: 'tools', tool: 'bitwarden' });
   assert.deepEqual(parseRoute('/tools/bitwarden/'), { section: 'tools', tool: 'bitwarden' });
-  assert.deepEqual(parseRoute('/tools/mail'), { section: 'tools', tool: 'mail' });
-  assert.deepEqual(parseRoute('/tools/mail/'), { section: 'tools', tool: 'mail' });
+  assert.deepEqual(parseRoute('/tools/push'), { section: 'tools', tool: 'push' });
+  assert.deepEqual(parseRoute('/tools/push/'), { section: 'tools', tool: 'push' });
+  assert.equal(parseRoute('/tools/mail'), null);
 });
 
 test('parseRoute：历史别名 /sshkeys 与 /db 仍可解析', () => {
@@ -38,7 +39,7 @@ test('routePath：section 走规范路径，未知 section 回落系统页', () 
   assert.equal(routePath('db'), '/database');
   assert.equal(routePath('tools'), '/tools');
   assert.equal(routePath('tools', 'bitwarden'), '/tools/bitwarden');
-  assert.equal(routePath('tools', 'mail'), '/tools/mail');
+  assert.equal(routePath('tools', 'push'), '/tools/push');
   assert.equal(routePath('tools', 'nope'), '/tools');
   assert.equal(routePath('unknown'), '/system');
 });

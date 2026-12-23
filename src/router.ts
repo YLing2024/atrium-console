@@ -3,7 +3,7 @@
  *
  * 后台是单页应用，路径与内容一一对应：
  * `/system` `/sites` `/blog` `/manage` `/ssh` `/terminal` `/database` `/tools`
- * 以及工具子页 `/tools/<tool>`（`bitwarden`、`mail`）。`/` 与未知路径都用
+ * 以及工具子页 `/tools/<tool>`（`bitwarden`、`push`）。`/` 与未知路径都用
  * `replaceState` 归一到 `/system`，不产生多余的历史记录。
  *
  * 为什么不用 react-router：这里只需要「路径 → section/tool」一层解析，
@@ -58,7 +58,7 @@ const SEGMENT_SECTIONS: Record<string, string> = {
 };
 
 /** 允许出现在 `/tools/<tool>` 里的工具 id。 */
-const TOOL_IDS = new Set(['bitwarden', 'mail']);
+const TOOL_IDS = new Set(['bitwarden', 'push']);
 
 /**
  * 解析路径（纯函数，便于单测）。返回 `null` 表示未知路径或层级不符，
