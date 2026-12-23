@@ -977,17 +977,61 @@ export function lockBitwarden(): Promise<{ ok: boolean }> {
   return request('/api/admin/tools/bitwarden/lock', { method: 'POST' });
 }
 
-/** 发邮件请求体：to/cc 支持逗号或分号分隔多个地址，cc 可为空串。 */
-export interface SendMailInput {
+/** 单一推送通道的配置状态（仅布尔，不暴露任何服务端配置值）。 */
+export interface PushChannelStatus {
+  configured: boolean;
+}
+
+/** 推送工具三通道配置状态（`GET /api/admin/tools/push/status`）。 */
+export interface PushStatus {
+  email: PushChannelStatus;
+  feishu: PushChannelStatus;
+  ntfy: PushChannelStatus;
+}
+
+/** 邮箱推送请求体：to/cc 支持逗号或分号分隔多个地址，cc 可为空串；content 为正文原文。 */
+export interface PushEmailInput {
   to: string;
   cc?: string;
   subject: string;
   body: string;
 }
 
-/** 用服务端已配置的邮箱发信；正文只随本次请求提交，不写入前端存储。 */
-export function sendMail(data: SendMailInput): Promise<{ ok: boolean }> {
-  return request<{ ok: boolean }>('/api/admin/tools/mail/send', { method: 'POST', body: data });
+/** 飞书推送请求体：text 为消息正文，服务端去首尾空白后校验 1–4000 字符。 */
+export interface PushFeishuInput {
+  text: string;
+}
+
+/**
+ * NTFY 推送请求体：priority 缺省 3（1–5），tags 为逗号分隔字符串（可选），
+ * markdown 缺省 true；字段语义与后端 `/api/admin/tools/push/ntfy/send` 一致。
+ */
+export interface PushNtfyInput {
+  title: string;
+  message: string;
+  priority?: number;
+  tags?: string;
+  markdown?: boolean;
+}
+
+/** 推送工具三通道配置状态；未配置的通道仍返回 false，不视为请求错误。 */
+export function getPushStatus(): Promise<PushStatus> {
+  return request<PushStatus>('/api/admin/tools/push/status');
+}
+
+/** 邮箱推送：用服务端已配置的邮箱发出；正文只随本次请求提交，不写入前端存储。 */
+export function sendPushEmail(data: PushEmailInput): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/api/admin/tools/push/email/send', { method: 'POST', body: data });
+}
+
+/** 飞书推送：发送到服务端已配置的飞书会话；消息只随本次请求提交，不写入前端存储。 */
+export function sendPushFeishu(data: PushFeishuInput): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/api/admin/tools/push/feishu/send', { method: 'POST', body: data });
+}
+
+/** NTFY 推送：发送到服务端已配置的 topic；内容只随本次请求提交，不写入前端存储。 */
+export function sendPushNtfy(data: PushNtfyInput): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/api/admin/tools/push/ntfy/send', { method: 'POST', body: data });
 }
 
 // ============ 历史会话浏览（只读） ============
