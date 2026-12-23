@@ -977,6 +977,19 @@ export function lockBitwarden(): Promise<{ ok: boolean }> {
   return request('/api/admin/tools/bitwarden/lock', { method: 'POST' });
 }
 
+/** 发邮件请求体：to/cc 支持逗号或分号分隔多个地址，cc 可为空串。 */
+export interface SendMailInput {
+  to: string;
+  cc?: string;
+  subject: string;
+  body: string;
+}
+
+/** 用服务端已配置的邮箱发信；正文只随本次请求提交，不写入前端存储。 */
+export function sendMail(data: SendMailInput): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>('/api/admin/tools/mail/send', { method: 'POST', body: data });
+}
+
 // ============ 历史会话浏览（只读） ============
 
 // 历史会话列表，返回 { sessions: [{ id, title, time, message_count }] }
