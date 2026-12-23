@@ -18,6 +18,7 @@ import Terminal from './Terminal';
 import Database from './Database';
 import Tools from './Tools';
 import ToolBitwarden from '../pages/ToolBitwarden';
+import ToolMail from '../pages/ToolMail';
 import Sites from '../pages/Sites';
 
 // 合法 Tab 集合；路径解析只会产出这些 id（旧版 sessionStorage 记忆已由 URL 取代）
@@ -220,9 +221,15 @@ export default function Main() {
           <div className="pane pane--db" hidden={tab !== 'db'}>
             <Database active={tab === 'db'} />
           </div>
-          {/* 工具面板：导航列表常驻；解锁页只在 `/tools/<tool>` 时挂载，离开即卸载输入状态 */}
+          {/* 工具面板：导航列表常驻；工具子页只在 `/tools/<tool>` 时挂载，离开即卸载输入状态 */}
           <div className="pane pane--tools" hidden={tab !== 'tools'}>
-            {route.tool ? <ToolBitwarden /> : <Tools active={tab === 'tools'} />}
+            {route.tool === 'bitwarden' ? (
+              <ToolBitwarden />
+            ) : route.tool === 'mail' ? (
+              <ToolMail />
+            ) : (
+              <Tools active={tab === 'tools'} />
+            )}
           </div>
         </Content>
       </Layout>
