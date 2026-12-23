@@ -18,7 +18,7 @@ import Terminal from './Terminal';
 import Database from './Database';
 import Tools from './Tools';
 import ToolBitwarden from '../pages/ToolBitwarden';
-import ToolMail from '../pages/ToolMail';
+import ToolPush from '../pages/ToolPush';
 import Sites from '../pages/Sites';
 
 // 合法 Tab 集合；路径解析只会产出这些 id（旧版 sessionStorage 记忆已由 URL 取代）
@@ -225,8 +225,8 @@ export default function Main() {
           <div className="pane pane--tools" hidden={tab !== 'tools'}>
             {route.tool === 'bitwarden' ? (
               <ToolBitwarden />
-            ) : route.tool === 'mail' ? (
-              <ToolMail />
+            ) : route.tool === 'push' ? (
+              <ToolPush />
             ) : (
               <Tools active={tab === 'tools'} />
             )}
