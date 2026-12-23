@@ -5,8 +5,8 @@
  * - `active`（必填）：该 Tab 是否激活；由 `false → true` 时重新拉取
  *   `GET /api/admin/tools`，保证从工具子页返回后看到最新状态。
  *
- * 点击整行用 `navigate('/tools/<id>')` 跳到独立工具页（页面里有解锁表单）。
- * 本组件刻意不渲染 `input`：密码只在 `src/pages/ToolBitwarden.tsx` 出现。
+ * 点击整行用 `navigate('/tools/<id>')` 跳到独立工具页（页面里有对应表单）。
+ * 本组件刻意不渲染 `input`：表单只在各自的独立工具页出现。
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Empty, List, Skeleton, Space, Tag, Typography } from 'antd';
@@ -18,7 +18,8 @@ import { remainingFromExpiresAt } from '../toolStatus';
 /** 工具 id → 列表里的一句话说明；未登记的工具不展示，避免跳到不存在的子页。 */
 const TOOL_ENTRIES: Record<string, string> = {
   bitwarden: '把主密码换成 session，供服务器上的 bw CLI 使用',
-  inbox: '收发一次性内容（文本/文件），读完即焚'
+  inbox: '收发一次性内容（文本/文件），读完即焚',
+  mail: '用服务器上的邮箱手动发一封邮件'
 };
 
 /** 外链工具直接开新窗口；其余走独立子页。 */
@@ -30,9 +31,12 @@ function openTool(tool: ToolItem) {
   navigate(`/tools/${tool.id}`);
 }
 
-/** 列表右侧状态：未配置 / 已锁定为灰，已解锁为绿并附剩余时间。 */
+/** 列表右侧状态：未配置 / 已锁定为灰，已解锁为绿并附剩余时间；发邮件只看是否已配置。 */
 function ToolStatus({ tool }: { tool: ToolItem }) {
   if (tool.url) return <Tag color="processing">新窗口打开</Tag>;
+  if (tool.id === 'mail') {
+    return tool.configured ? <Tag color="success">可用</Tag> : <Tag>未配置</Tag>;
+  }
   if (!tool.configured) return <Tag>未配置</Tag>;
   if (!tool.unlocked) return <Tag>已锁定</Tag>;
 
