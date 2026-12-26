@@ -9,7 +9,7 @@
  * （`src/api.ts` 的 `unauthorizedAsBusinessError` 已单独处理）。
  */
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Alert, App, Button, Input, Skeleton, Space, Typography } from 'antd';
+import { Alert, App, Button, Card, Input, Skeleton, Space, Typography } from 'antd';
 import {
   getBitwardenStatus,
   getTools,
@@ -22,6 +22,10 @@ import { bitwardenStatusText, fmtDateTime } from '../format';
 import { navigate } from '../router';
 import { remainingFromExpiresAt } from '../toolStatus';
 
+/**
+ * Bitwarden 解锁独立页；密码仅存于组件 state，提交后立即清空，不写本地存储。
+ * 无 props；通过路由 `/tools/bitwarden` 挂载。
+ */
 export default function ToolBitwarden() {
   const { message } = App.useApp();
   const [tool, setTool] = useState<ToolItem | null>(null);
@@ -111,26 +115,28 @@ export default function ToolBitwarden() {
 
   return (
     <div className="tool-page">
-      <Button type="link" className="tool-back" onClick={() => navigate('/tools')}>
+      <Button type="text" shape="round" className="tool-back" onClick={() => navigate('/tools')}>
         ‹ 工具
       </Button>
 
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Space direction="vertical" size={2}>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            Bitwarden 解锁
-          </Typography.Title>
-          <Typography.Text type="secondary">
+      <div className="system-head tool-head">
+        <div>
+          <h1 className="page-title">Bitwarden 解锁</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
             把主密码换成 session，供服务器上的 bw CLI 与本机助手使用。主密码不保存。
           </Typography.Text>
-        </Space>
+        </div>
+      </div>
 
-        {loadError ? (
-          <Alert type="error" showIcon message={loadError} />
-        ) : loading ? (
+      {loadError ? (
+        <Alert type="error" showIcon message={loadError} />
+      ) : loading ? (
+        <Card className="monitor-card tool-page-card">
           <Skeleton active paragraph={{ rows: 3 }} />
-        ) : (
-          <>
+        </Card>
+      ) : (
+        <Card className="monitor-card tool-page-card">
+          <Space direction="vertical" size={16} style={{ width: '100%' }}>
             <div className="tool-page-status">
               <Typography.Text strong>状态：</Typography.Text>
               <Typography.Text type={unlocked ? 'success' : 'secondary'}>
@@ -148,7 +154,7 @@ export default function ToolBitwarden() {
             )}
             {statusError && <Alert type="error" showIcon message={statusError} />}
 
-            <form className="tool-page-form" onSubmit={submitUnlock}>
+            <form className="tool-page-form tool-bitwarden-form" onSubmit={submitUnlock}>
               <Space direction="vertical" size={12} style={{ width: '100%' }}>
                 <Input.Password
                   value={password}
@@ -161,6 +167,7 @@ export default function ToolBitwarden() {
                 <Space wrap>
                   <Button
                     type="primary"
+                    shape="round"
                     htmlType="submit"
                     loading={unlocking}
                     disabled={!configured || busy || !password}
@@ -169,6 +176,7 @@ export default function ToolBitwarden() {
                   </Button>
                   <Button
                     danger
+                    shape="round"
                     loading={locking}
                     disabled={!configured || busy || !unlocked}
                     onClick={lockVault}
@@ -178,9 +186,9 @@ export default function ToolBitwarden() {
                 </Space>
               </Space>
             </form>
-          </>
-        )}
-      </Space>
+          </Space>
+        </Card>
+      )}
     </div>
   );
 }

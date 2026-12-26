@@ -8,8 +8,9 @@
  * 点击整行用 `navigate('/tools/<id>')` 跳到独立工具页（页面里有对应表单）。
  * 本组件刻意不渲染 `input`：表单只在各自的独立工具页出现。
  */
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Empty, List, Skeleton, Space, Tag, Typography } from 'antd';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Alert, Card, Empty, List, Skeleton, Space, Tag, Typography } from 'antd';
+import { AppstoreOutlined, InboxOutlined, LockOutlined, SendOutlined } from '@ant-design/icons';
 import { getTools, type ToolItem } from '../api';
 import { navigate } from '../router';
 import { fmtDuration } from '../format';
@@ -20,6 +21,20 @@ const TOOL_ENTRIES: Record<string, string> = {
   bitwarden: '把主密码换成 session，供服务器上的 bw CLI 使用',
   inbox: '收发一次性内容（文本/文件），读完即焚',
   push: '把消息推送到飞书、邮箱或 NTFY'
+};
+
+/** 工具 id → 40×40 软色图标块（全部使用既有 @ant-design/icons）；未登记时用通用图标兜底。 */
+const TOOL_ICONS: Record<string, ReactNode> = {
+  bitwarden: <LockOutlined />,
+  inbox: <InboxOutlined />,
+  push: <SendOutlined />
+};
+
+/** 工具 id → 图标块语义色调（对应 tools.css 的 soft 变量组合）。 */
+const TOOL_TONES: Record<string, 'accent' | 'success' | 'warning'> = {
+  bitwarden: 'accent',
+  inbox: 'success',
+  push: 'warning'
 };
 
 /** 外链工具直接开新窗口；其余走独立子页。 */
@@ -53,6 +68,10 @@ function ToolStatus({ tool }: { tool: ToolItem }) {
   );
 }
 
+/**
+ * 工具导航列表面板：仅展示已登记的入口，整行可键盘聚焦并进入子页 / 外链。
+ * @param props.active 该 Tab 是否激活（必填，无默认）；变为 true 时拉取最新工具状态
+ */
 export default function Tools({ active }: { active: boolean }) {
   const [tools, setTools] = useState<ToolItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,28 +98,29 @@ export default function Tools({ active }: { active: boolean }) {
 
   return (
     <div className="tools">
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Space direction="vertical" size={2}>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            工具
-          </Typography.Title>
-          <Typography.Text type="secondary">
+      <div className="system-head tools-head">
+        <div>
+          <h1 className="page-title">工具</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
             独立小工具，数据和凭据都由服务端处理。
           </Typography.Text>
-        </Space>
+        </div>
+      </div>
 
-        {error && <Alert type="error" showIcon message={error} />}
+      {error && <Alert type="error" showIcon message={error} />}
 
-        {loading && tools.length === 0 ? (
-          <Skeleton active paragraph={{ rows: 3 }} />
-        ) : entries.length === 0 ? (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无可用工具" />
-        ) : (
-          <List
-            className="tool-nav"
-            bordered
-            dataSource={entries}
-            renderItem={(tool) => (
+      {loading && tools.length === 0 ? (
+        <Skeleton active paragraph={{ rows: 3 }} />
+      ) : entries.length === 0 ? (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无可用工具" />
+      ) : (
+        <List
+          className="tool-nav"
+          split={false}
+          dataSource={entries}
+          renderItem={(tool) => {
+            const tone = TOOL_TONES[tool.id] ?? 'accent';
+            return (
               <List.Item
                 key={tool.id}
                 className="tool-nav-item"
@@ -115,8 +135,13 @@ export default function Tools({ active }: { active: boolean }) {
                 }}
               >
                 <div className="tool-nav-body">
+                  <span className={`tool-nav-icon tool-nav-icon--${tone}`} aria-hidden="true">
+                    {TOOL_ICONS[tool.id] ?? <AppstoreOutlined />}
+                  </span>
                   <div className="tool-nav-text">
-                    <Typography.Text strong>{tool.name}</Typography.Text>
+                    <Typography.Text strong className="tool-nav-title">
+                      {tool.name}
+                    </Typography.Text>
                     <Typography.Text type="secondary" className="tool-nav-desc">
                       {TOOL_ENTRIES[tool.id]}
                     </Typography.Text>
@@ -127,10 +152,10 @@ export default function Tools({ active }: { active: boolean }) {
                   </span>
                 </div>
               </List.Item>
-            )}
-          />
-        )}
-      </Space>
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

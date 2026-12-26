@@ -9,7 +9,7 @@
  * 各自 Form 实例里，不写本地存储；成功清空当前 Tab 表单，失败保留输入并展示后端 error。
  */
 import { useEffect, useState } from 'react';
-import { Alert, App, Button, Form, Input, Select, Skeleton, Space, Switch, Tabs, Typography } from 'antd';
+import { Alert, App, Button, Card, Form, Input, Select, Skeleton, Space, Switch, Tabs, Typography } from 'antd';
 import {
   getPushStatus,
   sendPushEmail,
@@ -63,6 +63,10 @@ function normalizeTags(value?: string): string | undefined {
   return items.length > 0 ? items.join(',') : undefined;
 }
 
+/**
+ * 推送独立页：邮箱 / 飞书 / NTFY 三通道 Tabs 表单，成功只清空当前通道。
+ * 无 props；通过路由 `/tools/push` 挂载，输入不写本地存储。
+ */
 export default function ToolPush() {
   const { message } = App.useApp();
   const [emailForm] = Form.useForm<EmailFormValues>();
@@ -155,20 +159,27 @@ export default function ToolPush() {
 
   return (
     <div className="tool-page">
-      <Button type="link" className="tool-back" onClick={() => navigate('/tools')}>
+      <Button type="text" shape="round" className="tool-back" onClick={() => navigate('/tools')}>
         ‹ 工具
       </Button>
 
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Typography.Title level={4} style={{ margin: 0 }}>
-          推送
-        </Typography.Title>
+      <div className="system-head tool-head">
+        <div>
+          <h1 className="page-title">推送</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
+            邮箱、飞书与 NTFY 三种通道，未配置的通道不影响其它通道。
+          </Typography.Text>
+        </div>
+      </div>
 
-        {loadError ? (
-          <Alert type="error" showIcon message={loadError} />
-        ) : status === null ? (
+      {loadError ? (
+        <Alert type="error" showIcon message={loadError} />
+      ) : status === null ? (
+        <Card className="monitor-card tool-page-card">
           <Skeleton active paragraph={{ rows: 5 }} />
-        ) : (
+        </Card>
+      ) : (
+        <Card className="monitor-card tool-page-card">
           <Tabs
             defaultActiveKey="email"
             items={[
@@ -225,6 +236,7 @@ export default function ToolPush() {
 
                       <Button
                         type="primary"
+                        shape="round"
                         htmlType="submit"
                         loading={sending === 'email'}
                         disabled={!emailReady || busy}
@@ -269,6 +281,7 @@ export default function ToolPush() {
 
                       <Button
                         type="primary"
+                        shape="round"
                         htmlType="submit"
                         loading={sending === 'feishu'}
                         disabled={!feishuReady || busy}
@@ -343,6 +356,7 @@ export default function ToolPush() {
 
                       <Button
                         type="primary"
+                        shape="round"
                         htmlType="submit"
                         loading={sending === 'ntfy'}
                         disabled={!ntfyReady || busy}
@@ -355,8 +369,8 @@ export default function ToolPush() {
               }
             ]}
           />
-        )}
-      </Space>
+        </Card>
+      )}
     </div>
   );
 }

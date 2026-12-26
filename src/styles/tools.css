@@ -1,36 +1,100 @@
 /* ============ 工具（导航列表 + 独立工具页） ============ */
-/* 颜色 / 圆角 / 字体一律由 antd 默认 token 提供，这里只处理排布、悬停与长文本换行。 */
+/* 颜色 / 圆角 / 阴影一律取 --admin-* 令牌；列表 tile 与表单卡片遵循 FlClash 风格。 */
 .tools,
 .tool-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
-/* ---- 导航列表：整行可点，无任何输入控件 ---- */
+.tools-head,
+.tool-head {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.tools-head .page-subtitle,
+.tool-head .page-subtitle {
+  margin-top: 4px;
+}
+
+/* ---- 导航列表：圆角 list tile，左侧 40×40 软色图标块 + 标题/描述 + 状态 + 右箭头 ---- */
+.tool-nav.ant-list {
+  border: 0;
+  background: transparent;
+}
+
+.tool-nav .ant-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .tool-nav .ant-list-item {
   padding: 0;
+  border: 0;
 }
 
 .tool-nav-item {
   cursor: pointer;
-  transition: background-color 150ms ease;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+  transition: transform var(--admin-dur) var(--admin-ease),
+    box-shadow var(--admin-dur) var(--admin-ease),
+    background-color var(--admin-dur-fast) var(--admin-ease);
 }
 
 .tool-nav-item:hover {
-  background: var(--ant-color-fill-quaternary);
+  transform: translateY(-2px);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow-lg);
 }
 
 .tool-nav-item:focus-visible {
-  outline: 2px solid var(--ant-color-primary);
-  outline-offset: -2px;
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
 }
 
 .tool-nav-body {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 16px 18px;
+}
+
+.tool-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--admin-radius-control);
+  font-size: 19px;
+}
+
+.tool-nav-icon--accent {
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+}
+
+.tool-nav-icon--success {
+  background: var(--admin-success-soft);
+  color: var(--admin-success);
+}
+
+.tool-nav-icon--warning {
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning);
 }
 
 .tool-nav-text {
@@ -41,7 +105,16 @@
   min-width: 0;
 }
 
+.tool-nav-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
 .tool-nav-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--admin-text-2);
   word-break: break-word;
 }
 
@@ -50,13 +123,35 @@
 }
 
 .tool-nav-chevron {
-  color: var(--ant-color-text-quaternary);
+  flex: 0 0 auto;
+  color: var(--admin-text-3);
+  font-size: 18px;
+  line-height: 1;
 }
 
 /* ---- 独立工具页 ---- */
-.tool-back {
-  padding-inline: 0;
-  margin-bottom: 4px;
+.tool-back.ant-btn {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface);
+  color: var(--admin-text-2);
+  box-shadow: var(--admin-shadow);
+}
+
+.tool-back.ant-btn:not(:disabled):hover {
+  background: var(--admin-surface-2);
+  color: var(--admin-text);
+}
+
+.tool-page-card.ant-card {
+  min-width: 0;
+}
+
+.tool-page-card > .ant-card-body {
+  padding: 24px;
 }
 
 .tool-page-status {
@@ -71,6 +166,22 @@
   max-width: 420px;
 }
 
+.tool-bitwarden-form .ant-input-affix-wrapper {
+  padding-inline: 16px;
+  border-radius: var(--admin-radius-pill);
+}
+
 .tool-updated {
   font-size: 12px;
+}
+
+@media (max-width: 560px) {
+  .tool-nav-body {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .tool-page-card > .ant-card-body {
+    padding: 18px 16px;
+  }
 }
