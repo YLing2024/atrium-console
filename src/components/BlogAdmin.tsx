@@ -763,6 +763,8 @@ export default function BlogAdmin() {
       title: '标题',
       dataIndex: 'title',
       key: 'title',
+      width: 240,
+      className: 'blog-title-col',
       sorter: (a, b) => a.title.localeCompare(b.title),
       render: (_value, p) => (
         <Space direction="vertical" size={2}>
@@ -784,13 +786,15 @@ export default function BlogAdmin() {
       title: '状态',
       dataIndex: 'published',
       key: 'status',
+      width: 90,
       render: (published: boolean) => (
-        <Tag color={published ? 'green' : 'default'}>{published ? '已发布' : '草稿'}</Tag>
+        <Tag color={published ? 'success' : 'default'}>{published ? '已发布' : '草稿'}</Tag>
       )
     },
     {
       title: '日期',
       key: 'date',
+      width: 180,
       sorter: (a, b) =>
         (a.updated_at || a.created_at || '').localeCompare(b.updated_at || b.created_at || ''),
       render: (_value, p) => (
@@ -801,6 +805,8 @@ export default function BlogAdmin() {
       title: '标签',
       dataIndex: 'tags',
       key: 'tags',
+      width: 220,
+      className: 'blog-tags-col',
       render: (tags: string[] | undefined) => (
         <Space size={4} wrap>
           {(tags || []).map((t) => (
@@ -813,6 +819,7 @@ export default function BlogAdmin() {
       title: '操作',
       key: 'ops',
       width: 140,
+      className: 'blog-ops',
       fixed: 'right',
       render: (_value, p) => (
         <Space size={0}>
@@ -839,6 +846,8 @@ export default function BlogAdmin() {
       title: '名称',
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      className: 'blog-title-col',
       render: (name: string, c) => (
         <Typography.Link
           href={siteUrl(`/blog/collections/${c.public_id || c.slug}`)}
@@ -854,13 +863,16 @@ export default function BlogAdmin() {
       title: '描述',
       dataIndex: 'description',
       key: 'description',
+      width: 380,
+      className: 'blog-desc-col',
       render: (description: string | undefined) => description || '—'
     },
-    { title: '文章数', dataIndex: 'post_count', key: 'post_count' },
+    { title: '文章数', dataIndex: 'post_count', key: 'post_count', width: 100 },
     {
       title: '操作',
       key: 'ops',
       width: 140,
+      className: 'blog-ops',
       fixed: 'right',
       render: (_value, c) => (
         <Space size={0}>
@@ -926,7 +938,7 @@ export default function BlogAdmin() {
             loading={loading}
             pagination={{ pageSize: 10, hideOnSinglePage: true }}
             locale={{ emptyText: '暂无文章，点击右上角「新建文章」开始创作' }}
-            scroll={{ x: 'max-content' }}
+            scroll={{ x: 870 }}
           />
         ) : (
           <Table<BlogCollection>
@@ -936,7 +948,7 @@ export default function BlogAdmin() {
             dataSource={collections}
             pagination={{ pageSize: 10, hideOnSinglePage: true }}
             locale={{ emptyText: '暂无合集，点击右上角「新建合集」开始整理文章' }}
-            scroll={{ x: 'max-content' }}
+            scroll={{ x: 870 }}
           />
         )}
       </Card>

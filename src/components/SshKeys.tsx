@@ -158,19 +158,25 @@ export default function SshKeys() {
       title: '标题',
       dataIndex: 'title',
       key: 'title',
-      width: 150,
-      render: (title: string) => <Typography.Text strong>{title}</Typography.Text>
+      width: 100,
+      ellipsis: true,
+      render: (title: string) => (
+        <Typography.Text strong ellipsis={{ tooltip: title }}>
+          {title}
+        </Typography.Text>
+      )
     },
     {
       title: '指纹',
       dataIndex: 'fingerprint',
       key: 'fingerprint',
-      width: 320,
+      width: 170,
       render: (fingerprint: string) => (
         <Typography.Text
           code
           copyable={{ text: fingerprint, tooltips: ['复制指纹', '已复制'] }}
-          style={{ fontSize: 12, whiteSpace: 'nowrap' }}
+          ellipsis={{ tooltip: fingerprint }}
+          style={{ fontSize: 12, maxWidth: '100%' }}
         >
           {fingerprint}
         </Typography.Text>
@@ -180,19 +186,25 @@ export default function SshKeys() {
       title: '类型',
       dataIndex: 'keyType',
       key: 'keyType',
-      width: 170,
+      width: 92,
+      ellipsis: true,
       responsive: ['md'],
-      render: (keyType: string) => <Typography.Text type="secondary">{keyType}</Typography.Text>
+      render: (keyType: string) => (
+        <Typography.Text type="secondary" ellipsis={{ tooltip: keyType }}>
+          {keyType}
+        </Typography.Text>
+      )
     },
     {
       title: '注释',
       dataIndex: 'comment',
       key: 'comment',
-      width: 160,
+      width: 76,
+      ellipsis: true,
       responsive: ['lg'],
       render: (comment: string) =>
         comment ? (
-          <Typography.Text ellipsis={{ tooltip: comment }} style={{ maxWidth: 140 }}>
+          <Typography.Text ellipsis={{ tooltip: comment }} style={{ maxWidth: '100%' }}>
             {comment}
           </Typography.Text>
         ) : (
@@ -203,7 +215,7 @@ export default function SshKeys() {
       title: '状态',
       dataIndex: 'enabled',
       key: 'enabled',
-      width: 84,
+      width: 68,
       render: (enabled: boolean) =>
         enabled ? <Tag color="success">启用</Tag> : <Tag>停用</Tag>
     },
@@ -211,25 +223,28 @@ export default function SshKeys() {
       title: '创建时间',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: 156,
+      width: 132,
       responsive: ['lg'],
-      render: (createdAt: number) => fmtDateTime(createdAt)
+      render: (createdAt: number) => <span className="ssh-time">{fmtDateTime(createdAt)}</span>
     },
     {
       title: '最近使用',
       dataIndex: 'lastUsedAt',
       key: 'lastUsedAt',
-      width: 112,
+      width: 90,
       responsive: ['md'],
-      render: (lastUsedAt: number | null) => fmtRelativeTime(lastUsedAt)
+      render: (lastUsedAt: number | null) => (
+        <span className="ssh-time">{fmtRelativeTime(lastUsedAt)}</span>
+      )
     },
     {
       title: '操作',
       key: 'ops',
-      width: 196,
+      width: 144,
       fixed: 'right',
+      className: 'ssh-ops',
       render: (_value, key) => (
-        <Space size={0} wrap>
+        <Space size={4} className="ssh-ops-space">
           <Button type="link" size="small" onClick={() => openEdit(key)}>
             改标题
           </Button>
@@ -296,7 +311,7 @@ export default function SshKeys() {
             columns={columns}
             dataSource={keys}
             pagination={false}
-            scroll={{ x: 1000 }}
+            scroll={{ x: 870 }}
             locale={{ emptyText: emptyState }}
           />
         </Card>

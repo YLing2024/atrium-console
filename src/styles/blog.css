@@ -35,6 +35,29 @@
   padding: 24px;
 }
 
+.blog-list-card .blog-title-col {
+  overflow-wrap: anywhere;
+}
+
+.blog-list-card .blog-tags-col .ant-space {
+  width: 100%;
+}
+
+.blog-list-card .blog-tags-col .ant-tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blog-list-card .blog-desc-col {
+  overflow-wrap: anywhere;
+}
+
+.blog-list-card .blog-ops {
+  white-space: nowrap;
+}
+
 /* 通用细线表格 / 状态标签 / 操作列 / 下拉：博客后台与其它面板共用，样板管理页仍在使用 */
 .blog-table-wrap {
   overflow-x: auto;

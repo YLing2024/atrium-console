@@ -44,6 +44,34 @@
   color: var(--admin-text-2);
 }
 
+.ssh-keys-card .ant-table-thead > tr > th,
+.ssh-keys-card .ant-table-tbody > tr > td {
+  padding: 10px;
+  font-size: 13px;
+}
+
+.ssh-keys-card .ant-table-tbody > tr > td.ant-table-cell-fix-right,
+.ssh-keys-card .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  padding-inline: 8px;
+}
+
+.ssh-keys-card .ssh-time {
+  display: inline-block;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ssh-ops-space {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.ssh-ops .ant-btn-link {
+  padding-inline: 4px;
+  font-size: 12.5px;
+}
+
 .dev-table td {
   vertical-align: top;
 }
