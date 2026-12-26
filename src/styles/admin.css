@@ -1,8 +1,47 @@
 /* ============ 设备管理（管理 Tab） ============ */
 .manage-desc {
+  max-width: 860px;
   font-size: 13px;
   line-height: 1.6;
+  color: var(--admin-text-2);
   margin-bottom: 16px;
+}
+
+.manage-head {
+  margin-bottom: 12px;
+}
+
+.manage-section-head {
+  margin-top: 40px;
+  margin-bottom: 12px;
+}
+
+.manage-card.ant-card {
+  min-width: 0;
+}
+
+.ssh-keys {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.ssh-head {
+  margin-bottom: 16px;
+}
+
+.ssh-keys-card.ant-card {
+  min-width: 0;
+}
+
+.ssh-keys-card .ant-empty {
+  margin: 28px 0;
+}
+
+.ssh-keys-card .ant-empty-description {
+  color: var(--admin-text-2);
 }
 
 .dev-table td {
@@ -148,9 +187,10 @@
   line-height: 1.6;
   word-break: break-all;
   padding: 12px 14px;
-  background: var(--ant-color-bg-layout);
-  border: 1px solid var(--ant-color-border);
-  color: var(--ant-color-text);
+  background: var(--admin-surface-2);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-control);
+  color: var(--admin-text);
 }
 
 .token-actions {
@@ -163,9 +203,10 @@
   line-height: 1.6;
   word-break: break-all;
   padding: 10px 12px;
-  background: var(--ant-color-bg-layout);
-  border: 1px solid var(--ant-color-border);
-  color: var(--ant-color-text-secondary);
+  background: var(--admin-surface-2);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-control);
+  color: var(--admin-text-2);
   user-select: all;
 }
 
@@ -173,9 +214,11 @@
 .blog-md-wrap {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--ant-color-border);
-  background: var(--ant-color-bg-container);
   min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
 }
 
 .blog-md-wrap.fullscreen {
@@ -183,7 +226,8 @@
   inset: 0;
   z-index: 300;
   border: none;
-  background: var(--ant-color-bg-layout);
+  border-radius: 0;
+  background: var(--admin-bg);
   padding: 20px clamp(12px, 4vw, 40px) 12px;
 }
 
@@ -193,7 +237,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--ant-color-border-secondary);
+  border-bottom: 1px solid var(--admin-line);
   flex-shrink: 0;
 }
 
@@ -227,7 +271,8 @@
   min-height: 0;
   padding: 14px 20px;
   overflow-y: auto;
-  border-left: 1px solid var(--ant-color-border-secondary);
+  border-left: 1px solid var(--admin-line);
+  background: var(--admin-surface);
 }
 
 .blog-split.mode-edit .blog-preview-pane {
@@ -254,9 +299,9 @@
   align-items: center;
   gap: 16px;
   padding: 6px 12px;
-  border-top: 1px solid var(--ant-color-border-secondary);
+  border-top: 1px solid var(--admin-line);
   font-size: 11px;
-  color: var(--ant-color-text-tertiary);
+  color: var(--admin-text-3);
   flex-shrink: 0;
   user-select: none;
 }
@@ -272,7 +317,7 @@
 
   .blog-preview-pane {
     border-left: none;
-    border-top: 1px solid var(--ant-color-border-secondary);
+    border-top: 1px solid var(--admin-line);
   }
 }
 

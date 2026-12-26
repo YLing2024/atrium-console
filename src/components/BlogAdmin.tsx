@@ -1,3 +1,10 @@
+/**
+ * BlogAdmin —— 「博客」Tab 面板：文章 / 合集列表管理与 Markdown 编辑器。
+ *
+ * 列表视图用胶囊 Tabs 切换文章 / 合集，表格包在圆角卡片内；编辑视图使用独立表单卡片，
+ * 保留标题 / 副标题 / 摘要 / 合集 / 正文的全部字段与既有保存、删除、预览逻辑。
+ * 注意：本组件只在 Main 常驻挂载，不负责鉴权与路由。
+ */
 import {
   useCallback,
   useEffect,
@@ -12,6 +19,7 @@ import {
   Alert,
   App,
   Button,
+  Card,
   Form,
   Input,
   Modal,
@@ -21,6 +29,7 @@ import {
   Space,
   Switch,
   Table,
+  Tabs,
   Tag,
   Typography
 } from 'antd';
@@ -82,6 +91,10 @@ const EMPTY_COLLECTION_FORM: CollectionForm = {
   description: ''
 };
 
+/**
+ * 博客管理面板：列表（文章 / 合集）与编辑视图共用本组件状态。
+ * 无 props；数据通过 src/api.ts 拉取，路由由 Main 常驻挂载。
+ */
 export default function BlogAdmin() {
   const { message, modal } = App.useApp();
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -461,11 +474,14 @@ export default function BlogAdmin() {
   if (editing !== null) {
     return (
       <div className="system blog-admin">
-        <div className="system-head">
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {editing === 'new' ? '新建文章' : '编辑文章'}
-          </Typography.Title>
-          <Space>
+        <div className="system-head blog-head">
+          <div>
+            <h1 className="page-title">{editing === 'new' ? '新建文章' : '编辑文章'}</h1>
+            <Typography.Text type="secondary" className="page-subtitle">
+              标题、摘要与 Markdown 正文
+            </Typography.Text>
+          </div>
+          <Space wrap>
             {form.public_id && (
               <Button
                 type="link"
@@ -476,12 +492,13 @@ export default function BlogAdmin() {
                 在 /blog 查看
               </Button>
             )}
-            <Button onClick={cancelEdit} disabled={saving}>
+            <Button shape="round" onClick={cancelEdit} disabled={saving}>
               ← 返回列表
             </Button>
           </Space>
         </div>
 
+        <Card className="monitor-card blog-editor-card">
         <Form layout="vertical" style={{ maxWidth: 720 }}>
           <Form.Item label="标题" required>
             <Input
@@ -736,6 +753,7 @@ export default function BlogAdmin() {
             </Button>
           </Space>
         </Form>
+        </Card>
       </div>
     );
   }
@@ -866,55 +884,62 @@ export default function BlogAdmin() {
 
   return (
     <div className="system blog-admin">
-      <div className="system-head">
-        <Typography.Title level={4} style={{ margin: 0 }}>
-          博客管理
-        </Typography.Title>
+      <div className="system-head blog-head">
+        <div>
+          <h1 className="page-title">博客管理</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
+            文章与合集管理 · 支持 Markdown 编辑与预览
+          </Typography.Text>
+        </div>
         <Space>
-          <Segmented
-            value={view}
-            onChange={(v) => setView(String(v))}
-            options={[
-              { label: '文章', value: 'posts' },
-              { label: '合集', value: 'collections' }
-            ]}
-          />
           {view === 'posts' ? (
-            <Button type="primary" onClick={startNew}>
+            <Button type="primary" shape="round" onClick={startNew}>
               ＋ 新建文章
             </Button>
           ) : (
-            <Button type="primary" onClick={startNewCollection}>
+            <Button type="primary" shape="round" onClick={startNewCollection}>
               ＋ 新建合集
             </Button>
           )}
         </Space>
       </div>
 
+      <Tabs
+        className="blog-view-tabs"
+        activeKey={view}
+        onChange={(key) => setView(String(key))}
+        items={[
+          { key: 'posts', label: '文章' },
+          { key: 'collections', label: '合集' }
+        ]}
+      />
+
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
-      {view === 'posts' ? (
-        <Table<BlogPost>
-          sticky
-          rowKey="id"
-          columns={postColumns}
-          dataSource={posts}
-          loading={loading}
-          pagination={{ pageSize: 10, hideOnSinglePage: true }}
-          locale={{ emptyText: '暂无文章，点击右上角「新建文章」开始创作' }}
-          scroll={{ x: 'max-content' }}
-        />
-      ) : (
-        <Table<BlogCollection>
-          sticky
-          rowKey="id"
-          columns={collectionColumns}
-          dataSource={collections}
-          pagination={{ pageSize: 10, hideOnSinglePage: true }}
-          locale={{ emptyText: '暂无合集，点击右上角「新建合集」开始整理文章' }}
-          scroll={{ x: 'max-content' }}
-        />
-      )}
+      <Card className="monitor-card blog-list-card">
+        {view === 'posts' ? (
+          <Table<BlogPost>
+            sticky
+            rowKey="id"
+            columns={postColumns}
+            dataSource={posts}
+            loading={loading}
+            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+            locale={{ emptyText: '暂无文章，点击右上角「新建文章」开始创作' }}
+            scroll={{ x: 'max-content' }}
+          />
+        ) : (
+          <Table<BlogCollection>
+            sticky
+            rowKey="id"
+            columns={collectionColumns}
+            dataSource={collections}
+            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+            locale={{ emptyText: '暂无合集，点击右上角「新建合集」开始整理文章' }}
+            scroll={{ x: 'max-content' }}
+          />
+        )}
+      </Card>
 
       <Modal
         title={editingCollection === 'new' ? '新建合集' : '编辑合集'}

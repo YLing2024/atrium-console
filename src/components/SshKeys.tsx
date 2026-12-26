@@ -9,7 +9,7 @@
  * 注意：公钥只接受 `type base64 [comment]` 单行纯公钥，服务端会再次校验并拒绝前置选项。
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Empty, Input, Modal, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Empty, Input, Modal, Space, Table, Tag, Typography } from 'antd';
 import type { TableProps } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { createSshKey, deleteSshKey, getSshKeys, updateSshKey } from '../api';
@@ -19,6 +19,10 @@ import { fmtDateTime, fmtRelativeTime } from '../format';
 const TITLE_MAX = 100;
 const KEY_LINE_MAX = 8192;
 
+/**
+ * SSH 公钥管理面板。
+ * 无 props；无对外事件，新增 / 改标题 / 停用 / 删除直接走 src/api.ts 并重新拉取列表。
+ */
 export default function SshKeys() {
   const [keys, setKeys] = useState<SshKey[]>([]);
   const [loading, setLoading] = useState(true);
@@ -262,23 +266,29 @@ export default function SshKeys() {
   return (
     <>
       <div className="ssh-keys">
-        <Space direction="vertical" size={16} style={{ width: '100%' }}>
-          <Space align="start" style={{ width: '100%', justifyContent: 'space-between' }} wrap>
-            <Space direction="vertical" size={2}>
-              <Typography.Title level={4} style={{ margin: 0 }}>
-                SSH 公钥
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                用于登录服务器的公钥。停用或删除后，下一次连接立即失效；已建立的连接不受影响。
-              </Typography.Text>
-            </Space>
-            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              添加公钥
-            </Button>
-          </Space>
+        <div className="system-head ssh-head">
+          <div>
+            <h1 className="page-title">SSH 公钥</h1>
+            <Typography.Text type="secondary" className="page-subtitle">
+              用于登录服务器的公钥。停用或删除后，下一次连接立即失效；已建立的连接不受影响。
+            </Typography.Text>
+          </div>
+          <Button type="primary" shape="round" icon={<PlusOutlined />} onClick={openCreate}>
+            添加公钥
+          </Button>
+        </div>
 
-          {error && <Alert type="error" showIcon message={error} />}
+        {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
+        <Card
+          className="monitor-card ssh-keys-card"
+          title="公钥列表"
+          extra={
+            <Typography.Text type="secondary" className="monitor-num">
+              共 {keys.length} 条
+            </Typography.Text>
+          }
+        >
           <Table<SshKey>
             rowKey="id"
             size="middle"
@@ -289,7 +299,7 @@ export default function SshKeys() {
             scroll={{ x: 1000 }}
             locale={{ emptyText: emptyState }}
           />
-        </Space>
+        </Card>
       </div>
 
       <Modal

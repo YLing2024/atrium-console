@@ -1,4 +1,39 @@
 /* ============ 博客管理 ============ */
+.blog-head {
+  margin-bottom: 16px;
+}
+
+.blog-head .page-subtitle {
+  margin-top: 4px;
+}
+
+.blog-view-tabs {
+  margin-bottom: 16px;
+}
+
+.blog-view-tabs > .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.blog-view-tabs .ant-tabs-content-holder {
+  display: none;
+}
+
+.blog-list-card.ant-card {
+  min-width: 0;
+}
+
+.blog-list-card > .ant-card-body {
+  padding: 8px 20px 16px;
+}
+
+.blog-editor-card.ant-card {
+  min-width: 0;
+}
+
+.blog-editor-card > .ant-card-body {
+  padding: 24px;
+}
 
 /* 通用细线表格 / 状态标签 / 操作列 / 下拉：博客后台与其它面板共用，样板管理页仍在使用 */
 .blog-table-wrap {
@@ -118,7 +153,7 @@
 .blog-preview h2 {
   font-size: 22px;
   padding-bottom: 0.4em;
-  border-bottom: 1px solid var(--ant-color-border);
+  border-bottom: 1px solid var(--admin-line);
 }
 
 .blog-preview h3 {
@@ -130,10 +165,10 @@
 }
 
 .blog-preview a {
-  color: var(--ant-color-primary-active);
+  color: var(--admin-accent-strong);
   border-bottom: 1px solid transparent;
   text-decoration: none;
-  transition: border-bottom-color 0.14s ease;
+  transition: border-bottom-color var(--admin-dur-fast) var(--admin-ease);
 }
 
 .blog-preview a:hover {
@@ -153,8 +188,8 @@
 .blog-preview blockquote {
   margin: 0 0 1.4em;
   padding: 2px 0 2px 18px;
-  border-left: 2px solid var(--ant-color-text);
-  color: var(--ant-color-text-secondary);
+  border-left: 2px solid var(--admin-accent);
+  color: var(--admin-text-2);
 }
 
 .blog-preview blockquote p {
@@ -164,8 +199,8 @@
 .blog-preview code {
   font-size: 0.85em;
   padding: 0.15em 0.4em;
-  background: var(--ant-color-fill-alter);
-  border-radius: 0;
+  background: var(--admin-surface-2);
+  border-radius: 8px;
 }
 
 .blog-preview pre {
@@ -173,7 +208,7 @@
   padding: 16px 20px;
   background: var(--ant-color-fill-alter);
   border: 1px solid var(--ant-color-border);
-  border-radius: 0;
+  border-radius: var(--admin-radius-control);
   overflow-x: auto;
   line-height: 1.6;
 }

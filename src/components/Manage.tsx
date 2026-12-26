@@ -1,7 +1,15 @@
+/**
+ * Manage —— 「管理」Tab 面板：已登录设备会话管理与接口令牌管理。
+ *
+ * 设备区与令牌区各用独立圆角卡片承载表格；重命名、删除、生成 / 编辑 / 吊销令牌的
+ * 弹窗与二次确认逻辑保持原样，所有操作直接调用 src/api.ts 后刷新本地列表。
+ * 无 props；面板由 Main 常驻挂载。
+ */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Alert,
   Button,
+  Card,
   Checkbox,
   Form,
   Input,
@@ -56,6 +64,10 @@ function relativeTime(ms: number | null | undefined): string {
   return `${Math.floor(diff / 86400000)} 天前`;
 }
 
+/**
+ * 设备管理与接口令牌面板。
+ * 无 props；无对外事件，所有操作结果在组件内展示并重新拉取列表。
+ */
 export default function Manage() {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -449,32 +461,37 @@ export default function Manage() {
   ];
 
   return (
-    <div className="system">
-      <div className="system-head">
-        <Typography.Title level={4} style={{ margin: 0 }}>
-          设备管理
-        </Typography.Title>
-        <Button onClick={load} loading={loading}>
+    <div className="system manage-page">
+      <div className="system-head manage-head">
+        <div>
+          <h1 className="page-title">设备管理</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
+            查看并管理已登录设备与会话凭证
+          </Typography.Text>
+        </div>
+        <Button shape="round" onClick={load} loading={loading}>
           {loading ? '刷新中…' : '刷新'}
         </Button>
       </div>
 
-      <Typography.Paragraph type="secondary">
+      <Typography.Paragraph type="secondary" className="manage-desc">
         删除设备会撤销其登录凭证，该设备必须重新认证才能进入管理后台。
       </Typography.Paragraph>
 
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
 
-      <Table<SessionInfo>
-        sticky
-        rowKey="id"
-        columns={sessionColumns}
-        dataSource={sessions}
-        loading={loading}
-        pagination={false}
-        locale={{ emptyText: loading ? '加载中…' : '暂无已登录设备' }}
-        scroll={{ x: 'max-content' }}
-      />
+      <Card className="monitor-card manage-card">
+        <Table<SessionInfo>
+          sticky
+          rowKey="id"
+          columns={sessionColumns}
+          dataSource={sessions}
+          loading={loading}
+          pagination={false}
+          locale={{ emptyText: loading ? '加载中…' : '暂无已登录设备' }}
+          scroll={{ x: 'max-content' }}
+        />
+      </Card>
 
       <Modal
         title="删除设备"
@@ -502,16 +519,14 @@ export default function Manage() {
       </Modal>
 
       {/* ============ 接口令牌区块（与设备管理视觉隔离，独立表格） ============ */}
-      <div className="system-head" style={{ marginTop: 40 }}>
-        <Typography.Title level={4} style={{ margin: 0 }}>
-          接口令牌
-        </Typography.Title>
-        <Button onClick={openCreate} disabled={creating}>
+      <div className="system-head manage-section-head">
+        <h2 className="section-title">接口令牌</h2>
+        <Button shape="round" onClick={openCreate} disabled={creating}>
           生成令牌
         </Button>
       </div>
 
-      <Typography.Paragraph type="secondary">
+      <Typography.Paragraph type="secondary" className="manage-desc">
         接口令牌用于第三方工具调用 Admin 接口。调用时在请求头携带{' '}
         <Typography.Text code>Authorization: Bearer &lt;令牌&gt;</Typography.Text> 即可。
         令牌与登录设备相互独立，不占用设备登录。请妥善保管令牌，泄露可随时吊销。
@@ -520,16 +535,18 @@ export default function Manage() {
 
       {apiError && <Alert type="error" showIcon message={apiError} style={{ marginBottom: 16 }} />}
 
-      <Table<ApiToken>
-        sticky
-        rowKey="id"
-        columns={tokenColumns}
-        dataSource={apiTokens}
-        loading={apiLoading}
-        pagination={false}
-        locale={{ emptyText: apiLoading ? '加载中…' : '暂无接口令牌' }}
-        scroll={{ x: 'max-content' }}
-      />
+      <Card className="monitor-card manage-card">
+        <Table<ApiToken>
+          sticky
+          rowKey="id"
+          columns={tokenColumns}
+          dataSource={apiTokens}
+          loading={apiLoading}
+          pagination={false}
+          locale={{ emptyText: apiLoading ? '加载中…' : '暂无接口令牌' }}
+          scroll={{ x: 'max-content' }}
+        />
+      </Card>
 
       {/* 生成令牌弹窗 */}
       <Modal
