@@ -81,7 +81,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
     // 全量点位下固定给 5 个刻度；dataZoom 缩放时不额外增加，避免横轴拥挤。
     const labelInterval = Math.max(0, Math.ceil(points.length / 5) - 1);
     const colors = [token.colorPrimary, readAdminToken('chart-2', token.colorPrimary)];
-    const axisLabel = { color: token.colorTextTertiary, fontSize: 11 };
+    const axisLabel = { color: token.colorTextSecondary, fontSize: 11 };
     const rateMax = Math.max(
       1,
       ...seriesValues.flatMap((values) => values.map((v) => (v == null ? 0 : v)))
@@ -119,7 +119,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
         data: labels,
         boundaryGap: false,
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: token.colorBorderSecondary } },
+        axisLine: { lineStyle: { color: token.colorTextSecondary } },
         axisLabel: {
           ...axisLabel,
           interval: labelInterval,

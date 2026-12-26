@@ -9,7 +9,7 @@
  * 因点位数量不同而错位。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, Segmented, Space, Typography, theme } from 'antd';
+import { Button, Card, Segmented, Typography, theme } from 'antd';
 import { navigate } from '../router';
 import Chart, { type EChartsOption } from './Chart';
 import type { HistoryPoint } from '../api';
@@ -228,7 +228,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       grid: { left: 8, right: 8, top: 16, bottom: 20, containLabel: true },
       tooltip: {
         ...tooltipBase,
-        axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
+        axisPointer: { type: 'line', lineStyle: { color: token.colorTextSecondary } },
         valueFormatter: (v) =>
           panel.unit === 'B/s' ? fmtRate(Number(v)) : `${Number(v).toFixed(1)}${panel.unit}`
       },
@@ -236,10 +236,10 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'category',
         data: labels,
         boundaryGap: false,
-        axisLine: { lineStyle: { color: token.colorBorderSecondary } },
+        axisLine: { lineStyle: { color: token.colorTextSecondary } },
         axisTick: { show: false },
         axisLabel: {
-          color: token.colorTextTertiary,
+          color: token.colorTextSecondary,
           fontSize: 11,
           interval: Math.max(0, Math.floor(labels.length / 5) - 1),
           formatter: (_v: string, i: number) => shortLabels[i] ?? ''
@@ -248,7 +248,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       yAxis: {
         type: 'value',
         axisLabel: {
-          color: token.colorTextTertiary,
+          color: token.colorTextSecondary,
           fontSize: 11,
           formatter: (v: number) => (panel.unit === 'B/s' ? fmtRate(v) : `${v}%`)
         },
@@ -269,7 +269,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
   };
 
   const liveLabels = live.map((sample) => liveTickLabel(sample.ts));
-  const liveTick = { color: token.colorTextTertiary, fontSize: 11 };
+  const liveTick = { color: token.colorTextSecondary, fontSize: 11 };
   const liveAxisLabel = { ...liveTick, interval: Math.max(0, Math.floor(live.length / 4) - 1) };
   const liveGrid = { left: 8, right: 8, top: 12, bottom: 28, containLabel: true };
 
@@ -278,7 +278,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     grid: liveGrid,
     tooltip: {
       ...tooltipBase,
-      axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
+      axisPointer: { type: 'line', lineStyle: { color: token.colorTextSecondary } },
       valueFormatter: (v) => `${Number(v)} 个`
     },
     legend: {
@@ -292,7 +292,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       type: 'category',
       data: liveLabels,
       boundaryGap: false,
-      axisLine: { lineStyle: { color: token.colorBorderSecondary } },
+      axisLine: { lineStyle: { color: token.colorTextSecondary } },
       axisTick: { show: false },
       axisLabel: liveAxisLabel
     },
@@ -332,7 +332,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     grid: liveGrid,
     tooltip: {
       ...tooltipBase,
-      axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
+      axisPointer: { type: 'line', lineStyle: { color: token.colorTextSecondary } },
       valueFormatter: (v) => fmtRate(Number(v))
     },
     legend: {
@@ -346,7 +346,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       type: 'category',
       data: liveLabels,
       boundaryGap: false,
-      axisLine: { lineStyle: { color: token.colorBorderSecondary } },
+      axisLine: { lineStyle: { color: token.colorTextSecondary } },
       axisTick: { show: false },
       axisLabel: liveAxisLabel
     },
@@ -412,7 +412,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       grid: liveGrid,
       tooltip: {
         ...tooltipBase,
-        axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
+        axisPointer: { type: 'line', lineStyle: { color: token.colorTextSecondary } },
         valueFormatter: (v) => fmtRate(Number(v))
       },
       legend: {
@@ -426,7 +426,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'category',
         data: liveLabels,
         boundaryGap: false,
-        axisLine: { lineStyle: { color: token.colorBorderSecondary } },
+        axisLine: { lineStyle: { color: token.colorTextSecondary } },
         axisTick: { show: false },
         axisLabel: liveAxisLabel
       },
@@ -441,23 +441,21 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
 
   return (
     <Card
-      className="monitor-card"
+      className="monitor-card monitor-trend-card"
       title="趋势"
       extra={
-        <Space size={8}>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            历史趋势为桶内均值（1m / 5m / 1h）；拖选或滚轮缩放，历史图同步；右侧两张为实时图，不参与缩放
-          </Typography.Text>
-          <Segmented
-            size="small"
-            value={range}
-            onChange={(v) => onRangeChange(v as MonitorRange)}
-            options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
-          />
-        </Space>
+        <Segmented
+          size="small"
+          value={range}
+          onChange={(v) => onRangeChange(v as MonitorRange)}
+          options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
+        />
       }
       loading={loading}
     >
+      <Typography.Text type="secondary" className="monitor-card-note monitor-trend-note">
+        历史趋势为桶内均值（1m / 5m / 1h）；拖选或滚轮缩放，历史图同步；右侧两张为实时图，不参与缩放
+      </Typography.Text>
       <div className="monitor-trend-grid">
         {PANELS.map((panel) => (
           <div className="monitor-trend-cell" key={panel.key}>

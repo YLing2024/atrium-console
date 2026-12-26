@@ -88,6 +88,28 @@
   justify-content: flex-start;
 }
 
+.monitor-trend-card .ant-card-head-title {
+  flex: 0 0 auto;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.monitor-trend-card .ant-card-extra {
+  flex: 0 0 auto;
+}
+
+.monitor-trend-note {
+  margin-bottom: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .monitor-trend-note {
+    display: none;
+  }
+}
+
 /* 趋势区：多图共享时间轴（2×2 桌面 / 单列窄屏） */
 .monitor-trend-grid {
   display: grid;
