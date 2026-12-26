@@ -1,0 +1,244 @@
+/* ==========================================================================
+   外壳（FlClash 风格）：侧栏图标导航 / 顶栏 / 窄屏右侧抽屉 / 背景光斑。
+   只消费 --admin-* 令牌；桌面侧栏与内容区透明融合，窄屏不隐藏导航。
+   ========================================================================== */
+
+/* ---------- 背景光斑：静态三色径向渐变，不动画，避免重绘卡顿 ---------- */
+.app {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--admin-text);
+}
+
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 8% 6%, var(--admin-blob-mint), transparent 70%),
+    radial-gradient(560px 460px at 94% 4%, var(--admin-blob-lav), transparent 72%),
+    radial-gradient(520px 420px at 10% 96%, var(--admin-blob-peach), transparent 70%);
+}
+
+/* ---------- 桌面侧栏 ---------- */
+.sidenav.ant-layout-sider {
+  background: transparent;
+  border-inline-end: 0;
+  flex-shrink: 0;
+}
+
+.sidenav .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: transparent;
+}
+
+.sidenav-brand {
+  flex-shrink: 0;
+  padding: 22px 20px 14px;
+  color: var(--admin-text);
+  font-family: var(--admin-font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sidenav-brand .brand {
+  gap: 10px;
+}
+
+/* ---------- 导航菜单：图标 + 文字，选中态柔和胶囊 ---------- */
+.sidenav-menu.ant-menu {
+  border-inline-end: 0;
+  background: transparent;
+  color: var(--admin-text-2);
+}
+
+.sidenav-menu.ant-menu .ant-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  line-height: 44px;
+  margin: 2px 12px;
+  padding: 0 14px;
+  width: calc(100% - 24px);
+  border-radius: 14px;
+  color: var(--admin-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--admin-dur-fast) var(--admin-ease),
+    color var(--admin-dur-fast) var(--admin-ease);
+}
+
+.sidenav-menu.ant-menu .ant-menu-item .anticon {
+  font-size: 17px;
+  color: inherit;
+}
+
+.sidenav-menu.ant-menu .ant-menu-item:hover:not(.ant-menu-item-selected) {
+  background: var(--admin-surface-2);
+  color: var(--admin-text);
+}
+
+.sidenav-menu.ant-menu .ant-menu-item-selected {
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+  font-weight: 600;
+}
+
+.sidenav-menu.ant-menu .ant-menu-item-selected .anticon {
+  color: var(--admin-accent-strong);
+}
+
+.sidenav-menu.ant-menu .ant-menu-item::after {
+  display: none;
+}
+
+/* ---------- 窄屏右侧抽屉 ---------- */
+.sidenav-drawer .ant-drawer-content {
+  border-radius: 24px 0 0 24px;
+  background: var(--admin-surface);
+}
+
+.sidenav-drawer .ant-drawer-header {
+  padding: 20px 20px 8px;
+  border-bottom: 0;
+}
+
+.sidenav-drawer .ant-drawer-body {
+  padding: 8px 0 20px;
+}
+
+.sidenav-drawer .sidenav-theme {
+  padding: 0 16px;
+  margin-bottom: 12px;
+}
+
+.sidenav-drawer .sidenav-theme .ant-segmented {
+  display: flex;
+}
+
+.sidenav-drawer .sidenav-menu.ant-menu .ant-menu-item {
+  height: 46px;
+  line-height: 46px;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar.ant-layout-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  height: 64px;
+  line-height: 1.5;
+  padding: 0 30px;
+  background: transparent;
+  border-bottom: 0;
+  flex-shrink: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.topbar-brand {
+  padding: 0;
+  border-radius: var(--admin-radius-pill);
+  color: var(--admin-text);
+  font-family: var(--admin-font-display);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.nav-toggle.ant-btn {
+  background: var(--admin-surface);
+  border-color: transparent;
+  color: var(--admin-text);
+  box-shadow: var(--admin-shadow);
+}
+
+.nav-toggle.ant-btn:not(:disabled):hover {
+  background: var(--admin-surface-2);
+  border-color: transparent;
+  color: var(--admin-text);
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 4px 12px 4px 6px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--admin-shadow);
+  transition: box-shadow var(--admin-dur-fast) var(--admin-ease),
+    transform var(--admin-dur-fast) var(--admin-ease);
+}
+
+.user-pill:hover {
+  box-shadow: var(--admin-shadow-lg);
+  transform: translateY(-1px);
+}
+
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+  font-family: var(--admin-font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-name {
+  white-space: nowrap;
+}
+
+.user-caret {
+  font-size: 10px;
+  color: var(--admin-text-3);
+}
+
+/* ---------- 窄屏顶栏与内容区 ---------- */
+@media (max-width: 899px) {
+  .topbar.ant-layout-header {
+    height: 56px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .user-pill {
+    width: 40px;
+    padding: 4px;
+    justify-content: center;
+  }
+
+  .user-name,
+  .user-caret {
+    display: none;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}

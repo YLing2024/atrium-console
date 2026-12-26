@@ -1,8 +1,28 @@
+/**
+ * Main —— 管理后台外壳：路由 Tab 面板、侧栏 / 右侧抽屉导航、顶栏与全局快捷键。
+ *
+ * 只负责外壳挂载与显隐；各面板数据与轮询由面板自身按 `active` 管理。
+ * 窄屏（<900px）不隐藏导航：改由右侧 Drawer 承载，顶栏保留「目录」入口。
+ * 不变量：Tab 完全由地址栏决定；面板常驻挂载只切显隐，切 Tab 不丢浏览状态。
+ */
 import BrandMark from './BrandMark';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Drawer, Dropdown, Layout, Menu, Segmented } from 'antd';
 import type { MenuProps } from 'antd';
-import { KeyOutlined, LogoutOutlined, MenuOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined,
+  CodeOutlined,
+  ControlOutlined,
+  DashboardOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  FileTextOutlined,
+  GlobalOutlined,
+  KeyOutlined,
+  LogoutOutlined,
+  MenuOutlined,
+  ReadOutlined
+} from '@ant-design/icons';
 import { logout } from '../api';
 import { navigate, readRoute, routePath, subscribe, type Route } from '../router';
 import { getTheme, setThemePref, type ThemePref } from '../theme';
@@ -23,7 +43,7 @@ import Sites from '../pages/Sites';
 
 // 合法 Tab 集合；路径解析只会产出这些 id（旧版 sessionStorage 记忆已由 URL 取代）
 const TABS = ['system', 'sites', 'logs', 'blog', 'manage', 'sshkeys', 'terminal', 'db', 'tools'];
-// 标签文字与顺序
+// 标签文字与顺序（导航图标见 TAB_ICONS，顺序必须与 TABS 一致）
 const TAB_LABELS: Record<string, string> = {
   system: '系统',
   sites: '站点',
@@ -34,6 +54,18 @@ const TAB_LABELS: Record<string, string> = {
   terminal: '终端',
   db: '数据库',
   tools: '工具'
+};
+// 图标沿用 @ant-design/icons，不引入额外图标库
+const TAB_ICONS: Record<string, ReactNode> = {
+  system: <DashboardOutlined />,
+  sites: <GlobalOutlined />,
+  logs: <FileTextOutlined />,
+  blog: <ReadOutlined />,
+  manage: <ControlOutlined />,
+  sshkeys: <KeyOutlined />,
+  terminal: <CodeOutlined />,
+  db: <DatabaseOutlined />,
+  tools: <AppstoreOutlined />
 };
 
 // 窄屏判定（< 900px）：此时侧栏改由右侧抽屉承载
@@ -52,6 +84,10 @@ function useIsNarrow(): boolean {
 
 const { Header, Sider, Content } = Layout;
 
+/**
+ * 管理后台外壳组件。
+ * 无 props；读取路由与主题偏好，并将 9 个 Tab 面板常驻挂载后按当前路由切换显隐。
+ */
 export default function Main() {
   // Tab 完全由地址栏决定：首次读取会把 `/` 与未知路径归一，之后只靠 subscribe 同步。
   const [route, setRoute] = useState<Route>(() => readRoute());
@@ -99,9 +135,11 @@ export default function Main() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // 侧栏导航项：Tab 一律用与 id 对应的中文标签。
+  // 侧栏导航项：Tab 一律用与 id 对应的中文标签 + 图标。
   const navItems: MenuProps['items'] = TABS.map((id) => ({
     key: id,
+    className: 'sidenav-item',
+    icon: TAB_ICONS[id],
     label: TAB_LABELS[id]
   }));
 
@@ -132,6 +170,7 @@ export default function Main() {
 
   const navMenu = (
     <Menu
+      className="sidenav-menu"
       mode="inline"
       selectedKeys={[tab]}
       items={navItems}
@@ -147,49 +186,67 @@ export default function Main() {
           placement="right"
           open={navOpen}
           onClose={() => setNavOpen(false)}
-          width={260}
+          width={272}
           className="sidenav-drawer"
-          title={<span className="brand"><BrandMark />Admin</span>}
+          title={
+            <span className="brand">
+              <BrandMark />
+              Admin
+            </span>
+          }
         >
           <div className="sidenav-theme">{themeSwitcher}</div>
           {navMenu}
         </Drawer>
       ) : (
-        <Sider width={200} theme="light" className="sidenav">
-          <div className="brand sidenav-brand"><BrandMark size={20} />Admin</div>
+        <Sider width={228} theme="light" className="sidenav">
+          <div className="brand sidenav-brand">
+            <BrandMark size={22} />
+            <span>Admin</span>
+          </div>
           {navMenu}
         </Sider>
       )}
 
       <Layout className="main-col">
-        <Header
-          className="topbar"
-          style={{
-            // antd Layout.Header 默认深色底，浅色主题下会变成一条黑带；跟随主题容器色
-            background: 'var(--ant-color-bg-container, #fff)',
-            borderBottom: '1px solid var(--ant-color-border-secondary, #f0f0f0)'
-          }}
-        >
+        <Header className="topbar">
           {narrow && (
-            <Button
-              type="text"
-              className="nav-toggle"
-              icon={<MenuOutlined />}
+            <button
+              type="button"
+              className="brand topbar-brand"
               onClick={() => setNavOpen(true)}
+              aria-label="打开导航目录"
             >
-              目录
-            </Button>
+              <BrandMark size={20} />
+              <span>Admin</span>
+            </button>
           )}
-          {!narrow && themeSwitcher}
-          <Dropdown
-            menu={{ items: userItems, onClick: onUserMenuClick }}
-            trigger={['click']}
-            placement="bottomRight"
-          >
-            <Button type="text" className="user-entry" icon={<UserOutlined />}>
-              Admin
-            </Button>
-          </Dropdown>
+          <div className="topbar-actions">
+            {narrow && (
+              <Button
+                shape="round"
+                className="nav-toggle"
+                icon={<MenuOutlined />}
+                onClick={() => setNavOpen(true)}
+              >
+                目录
+              </Button>
+            )}
+            {!narrow && themeSwitcher}
+            <Dropdown
+              menu={{ items: userItems, onClick: onUserMenuClick }}
+              trigger={['click']}
+              placement="bottomRight"
+            >
+              <button type="button" className="user-pill" aria-label="账户菜单" aria-haspopup="menu">
+                <span className="user-avatar" aria-hidden="true">
+                  A
+                </span>
+                <span className="user-name">Admin</span>
+                <DownOutlined className="user-caret" />
+              </button>
+            </Dropdown>
+          </div>
         </Header>
 
         <Content className="content">
