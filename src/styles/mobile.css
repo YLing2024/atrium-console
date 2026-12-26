@@ -1,7 +1,7 @@
 /* ============ 移动端 ============ */
 @media (max-width: 768px) {
   .topbar {
-    padding: 0 12px;
+    padding: 0 16px;
     gap: 10px;
   }
 
