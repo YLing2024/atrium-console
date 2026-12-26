@@ -1,6 +1,6 @@
 /* ============ 基础 ============ */
 /* 原生画布 / 控件的配色随主题：首屏由 index.html 内联脚本落定 data-theme，避免白闪。
-   颜色本身一律由 antd 默认 token 提供，这里不定义任何自定义色值。 */
+   颜色 / 字体一律取 tokens.css 的 --admin-* 变量或 antd 映射后的 --ant-*，这里不定义色值。 */
 html {
   color-scheme: light;
 }
@@ -21,7 +21,7 @@ html[data-theme='dark'] {
   padding: 0;
   /* 滚动条 Firefox 侧（WebKit 侧见下方 Scrollbars 段）：细滚动条 + 跟随主题令牌 */
   scrollbar-width: thin;
-  scrollbar-color: var(--ant-color-border, ButtonBorder) transparent;
+  scrollbar-color: var(--admin-line) transparent;
 }
 
 html,
@@ -31,11 +31,10 @@ body,
 }
 
 body {
-  /* 全局字体取 antd 默认字体栈（非 antd 组件同样继承，避免回退到衬线体）；
-     背景 / 文字色交给 antd 默认（页面外壳由 antd Layout / App 承担），
-     这里只保留与设计语言无关的字体渲染设置。 */
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  /* 正文色 / 页面底色统一走 --admin-* 令牌；标题与数字由组件按 --admin-font-display 取。 */
+  font-family: var(--admin-font-body);
+  background: var(--admin-bg);
+  color: var(--admin-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -43,8 +42,8 @@ body {
 }
 
 ::selection {
-  background: var(--ant-color-primary, AccentColor);
-  color: var(--ant-color-text-light-solid, Canvas);
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
 }
 
 /* ---------- Scrollbars ----------
@@ -65,19 +64,19 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  /* 3px 透明边 + content-box 裁剪 → 视觉上 4px 的细线，与发丝线风格一致；
-     直角不加圆角，跟全站的 border-radius: 0 对齐 */
-  background-color: var(--ant-color-border, ButtonBorder);
+  /* 3px 透明边 + content-box 裁剪 → 视觉上 4px 的细线，圆头与胶囊控件呼应 */
+  background-color: var(--admin-line);
   background-clip: content-box;
   border: 3px solid transparent;
+  border-radius: var(--admin-radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--ant-color-text-secondary, GrayText);
+  background-color: var(--admin-text-3);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: var(--ant-color-primary, AccentColor);
+  background-color: var(--admin-accent);
 }
 
 /* 原生按钮复位：排除一切 antd 组件（类名含 ant-），避免元素级规则盖掉 antd 默认外观
@@ -99,41 +98,42 @@ button:not([class*='ant-']) {
 .input {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--ant-color-border, ButtonBorder);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ant-color-text, CanvasText);
+  border: 1px solid transparent;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-surface-2);
+  color: var(--admin-text);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.14s ease;
+  transition: border-color var(--admin-dur-fast) var(--admin-ease);
 }
 
 .input::placeholder {
-  color: var(--ant-color-text-tertiary, GrayText);
+  color: var(--admin-text-3);
 }
 
 .input:focus {
-  border-color: var(--ant-color-primary, AccentColor);
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-accent-soft);
 }
 
 .error {
-  color: var(--ant-color-error, CanvasText);
+  color: var(--admin-error);
   font-size: 13px;
   margin: 8px 0;
 }
 
 .success {
-  color: var(--ant-color-success, CanvasText);
+  color: var(--admin-success);
   font-size: 13px;
   margin: 8px 0;
 }
 
 .muted {
-  color: var(--ant-color-text-secondary, GrayText);
+  color: var(--admin-text-2);
 }
 
 .empty {
-  color: var(--ant-color-text-secondary, GrayText);
+  color: var(--admin-text-2);
   text-align: center;
   padding: 60px 0;
 }
