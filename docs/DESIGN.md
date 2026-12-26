@@ -90,7 +90,7 @@
 6. `themes.css`（antd 组件全局基调）
 7. `login.css`（登录 / 离线：背景光斑 + 28px 圆角卡片 + 胶囊控件）、`browse.css`
 8. `monitoring.css`（监控页头 / KPI / 锚点）→ `monitor-trend.css`（趋势 / 压力）→ `monitor-tables.css`（表格卡 / 系统信息）
-9. `sites.css` / `logs.css` / `blog.css` / `admin.css` / `tools.css` / `db.css` 页面细节与 `responsive.css`（最后加载收口移动端）
+9. `sites.css` / `logs.css` / `blog.css` / `admin.css` / `tools.css` 页面细节与 `responsive.css`（最后加载收口移动端）
 
 ## 5. 可访问性与测试
 
