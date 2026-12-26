@@ -8,7 +8,7 @@
  * - 概况（操作系统 / 公网 IP / 磁盘 inode / 端口 / 失败单元）走 `/api/admin/system/info`，每 60s；
  * - 趋势走 `/api/admin/system/metrics`，按 1h / 6h / 24h / 7d 切换。
  *
- * 首屏只保留 4 张 KPI（CPU / 内存含 Swap 小字 / 磁盘 / 网速）、健康摘要、历史趋势与压力卡；
+ * 首屏只保留 4 张 KPI（CPU 含每核紧凑区 / 内存含 Swap 小字 / 磁盘 / 网速）、健康摘要、历史趋势与压力卡；
  * 实时小图默认折叠在趋势卡「实时」按钮里；磁盘 / 进程 / 服务 / 容器 / 端口 / 系统信息统一
  * 收进默认收起的「排障详情」，展开后用胶囊分段一次只看一个表。点击 CPU / 内存 KPI 会自动
  * 展开并切到进程页签，按 cpu / mem_mb 降序（保留原联动语义）。
@@ -42,6 +42,7 @@ import {
   type MonitorRange
 } from '../monitor';
 import { KpiCard } from './MonitorKpi';
+import MonitorCores from './MonitorCores';
 import MonitorHealth from './MonitorHealth';
 import MonitorTrendGrid from './MonitorTrendGrid';
 import type { LiveTrendSample } from './MonitorTrendGrid';
@@ -547,7 +548,9 @@ export default function System({ active }: { active: boolean }) {
           detail={`15s ${pct1(cpu?.usage_15s)} · 60s ${pct1(cpu?.usage_60s)}`}
           spark={sparkCpu}
           tone={cpuTone}
-        />
+        >
+          <MonitorCores cores={cpu?.per_core} />
+        </KpiCard>
         <KpiCard
           label="内存"
           icon={<DatabaseOutlined />}
