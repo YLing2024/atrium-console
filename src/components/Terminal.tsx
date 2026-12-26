@@ -105,6 +105,10 @@ function isReload(): boolean {
   }
 }
 
+/**
+ * 终端面板：多标签 ttyd + tmux，进入前探测口令门并按需换票。
+ * @param props.active 该 Tab 是否激活（必填，无默认）；离开页面时按既有 sendBeacon 逻辑关窗
+ */
 export default function Terminal({ active }: { active: boolean }) {
   const [ticket, setTicketState] = useState(() => getTicket());
   const [pw, setPw] = useState('');
