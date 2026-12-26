@@ -8,9 +8,8 @@
  * - 常态用主色，越过阈值才切 warning / error；无数据时主数字显示破折号，不显示 0。
  */
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
-import { Card, Tooltip, Typography, theme } from 'antd';
-import { buildSparkGeometry, coreTone, type ValueTone } from '../monitor';
-import type { CoreUsage } from '../api';
+import { Card, Typography, theme } from 'antd';
+import { buildSparkGeometry, type ValueTone } from '../monitor';
 
 /** KPI 卡片的语义色档位 */
 export type KpiTone = ValueTone;
@@ -30,7 +29,7 @@ export interface SparklineProps {
 /**
  * 极简迷你趋势线。
  *
- * 以 SVG 绘制而不是再开一个 ECharts 实例：6 张卡各 72×36，实例开销远大于收益。
+ * 以 SVG 绘制而不是再开一个 ECharts 实例：4 张卡各 72×36，实例开销远大于收益。
  * 只有一个有效点时画一个圆点；没有有效点时保留空白占位，不伪造基线。
  *
  * 可访问性：图形本身 `aria-hidden`，数值由卡片正文的文字承担语义。
@@ -77,65 +76,6 @@ export function Sparkline({ values, color, width = 72, height = 36 }: SparklineP
   );
 }
 
-/** 每核迷你条的可选核数上限；后端 per_core 本就截断到 8。 */
-const MAX_CORE_BARS = 8;
-
-/** CoreBars 组件 props：后端提供的每核使用率列表。 */
-export interface CoreBarsProps {
-  /** 后端 `cpu.per_core`（id + usage_percent）；缺失时渲染等宽占位条 */
-  cores?: ReadonlyArray<CoreUsage | null | undefined> | null;
-}
-
-/**
- * CPU 卡里的每核迷你条：8 条圆头竖条，高度即使用率，颜色按 70/85 分档。
- *
- * 用竖条而不是再画一张图：CPU 卡只有一行高度，竖条能在不挤压数字的前提下
- * 表达「哪一核忙」。数值同时写进 `aria-label` 与 Tooltip，颜色不是唯一语义。
- * @param props 见 {@link CoreBarsProps}
- */
-export function CoreBars({ cores }: CoreBarsProps) {
-  const { token } = theme.useToken();
-  const list = Array.isArray(cores) ? cores.slice(0, MAX_CORE_BARS) : [];
-  if (list.length === 0) {
-    return <div className="monitor-core-bars monitor-core-bars--empty" aria-hidden="true" />;
-  }
-  return (
-    <div className="monitor-core-bars" role="group" aria-label="每核使用率">
-      {list.map((core, index) => {
-        const id = core?.id ?? index;
-        const value = Number(core?.usage_percent);
-        const percent = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : null;
-        const tone = coreTone(percent);
-        const color =
-          tone === 'error'
-            ? token.colorError
-            : tone === 'warning'
-              ? token.colorWarning
-              : token.colorPrimary;
-        const label = percent == null ? `核心 ${id}：无数据` : `核心 ${id}：${percent.toFixed(1)}%`;
-        return (
-          <Tooltip key={String(id)} title={label}>
-            <span
-              className="monitor-core-bar-track"
-              role="img"
-              aria-label={label}
-              tabIndex={0}
-            >
-              <i
-                className="monitor-core-bar"
-                style={{
-                  height: percent == null ? '6%' : `${Math.max(6, percent)}%`,
-                  background: percent == null ? token.colorFillSecondary : color
-                }}
-              />
-            </span>
-          </Tooltip>
-        );
-      })}
-    </div>
-  );
-}
-
 /** KpiCard 组件 props：标签 / 主数字 / 副行 / 迷你趋势与可选交互。 */
 export interface KpiCardProps {
   /** 指标名（12px 次级色） */
@@ -146,7 +86,7 @@ export interface KpiCardProps {
   detail: ReactNode;
   /** 可选进度条（0–100）；不传则不渲染 */
   progress?: number | null;
-  /** 副行下方的补充内容（如每核迷你条、内存细项） */
+  /** 副行下方的补充内容（如内存细项、磁盘挂载点进度条） */
   children?: ReactNode;
   /** 迷你线采样值 */
   spark: ReadonlyArray<number | null | undefined>;

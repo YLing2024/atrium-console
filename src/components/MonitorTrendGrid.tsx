@@ -4,9 +4,9 @@
  * 借鉴 Netdata 的做法：不把多个指标塞进一张双轴图，而是每个指标一张小图，
  * 通过 `echarts.connect(group)` 让「缩放 / 拖选 / 悬停十字线」在全组同步。
  *
- * 历史四图来自父级的 `/api/admin/system/metrics`；「实时网速」「网络连接」「磁盘 IO」
- * 三图使用父级从 SSE 累积的最近 60 帧，横轴到秒。实时图单独分组，避免和历史图
- * 因点位数量不同而错位。
+ * 历史四图来自父级的 `/api/admin/system/metrics`，默认 2×2 展示；「实时网速」「网络连接」
+ * 「磁盘 IO」三图使用父级从 SSE 累积的最近 60 帧，默认收在「实时」折叠里不展开，
+ * 展开后单独分组，避免和历史图因点位数量不同而错位。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Segmented, Typography, theme } from 'antd';
@@ -23,7 +23,7 @@ interface Props {
   onRangeChange: (r: MonitorRange) => void;
   points: HistoryPoint[];
   loading?: boolean;
-  /** 近 60 秒的实时样本：只用于「网络连接」「磁盘 IO」两张小图 */
+  /** 近 60 秒的实时样本：默认收在「实时」折叠里，展开后显示实时网速 / 连接 / 磁盘 IO */
   live?: LiveTrendSample[];
 }
 
@@ -125,6 +125,7 @@ function liveTickLabel(ts: number): string {
  */
 export default function MonitorTrendGrid({ range, onRangeChange, points, loading, live = [] }: Props) {
   const { token } = theme.useToken();
+  const [liveOpen, setLiveOpen] = useState(false);
 
   const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
   useEffect(() => {
@@ -444,17 +445,30 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       className="monitor-card monitor-trend-card"
       title="趋势"
       extra={
-        <Segmented
-          size="small"
-          value={range}
-          onChange={(v) => onRangeChange(v as MonitorRange)}
-          options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
-        />
+        <div className="monitor-trend-actions">
+          <Button
+            size="small"
+            shape="round"
+            className="monitor-live-toggle"
+            type={liveOpen ? 'primary' : 'default'}
+            aria-expanded={liveOpen}
+            aria-controls="monitor-live-panel"
+            onClick={() => setLiveOpen((open) => !open)}
+          >
+            实时
+          </Button>
+          <Segmented
+            size="small"
+            value={range}
+            onChange={(v) => onRangeChange(v as MonitorRange)}
+            options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
+          />
+        </div>
       }
       loading={loading}
     >
       <Typography.Text type="secondary" className="monitor-card-note monitor-trend-note">
-        历史趋势为桶内均值（1m / 5m / 1h）；拖选或滚轮缩放，历史图同步；右侧两张为实时图，不参与缩放
+        历史趋势为桶内均值（1m / 5m / 1h）；拖选或滚轮缩放，历史图同步；实时小图默认收起，点击右上角「实时」展开
       </Typography.Text>
       <div className="monitor-trend-grid">
         {PANELS.map((panel) => (
@@ -473,30 +487,36 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
             <Chart group={GROUP} height={132} option={buildOption(panel)} />
           </div>
         ))}
-        <div className="monitor-trend-cell monitor-trend-cell--wide" key="live-rate">
-          <div className="monitor-trend-cell-head">
-            <span>实时网速</span>
-            <span className="monitor-trend-cell-unit">
-              {`↓ ${fmtRate(live[live.length - 1]?.rx ?? null)} · ↑ ${fmtRate(live[live.length - 1]?.tx ?? null)} · 实时 60s`}
-            </span>
-          </div>
-          <Chart group="monitor-live" height={168} option={buildLiveRateOption()} />
-        </div>
-        <div className="monitor-trend-cell" key="live-net">
-          <div className="monitor-trend-cell-head">
-            <span>网络连接</span>
-            <span className="monitor-trend-cell-unit">实时 60s · 个</span>
-          </div>
-          <Chart group="monitor-live" height={168} option={buildLiveNetOption()} />
-        </div>
-        <div className="monitor-trend-cell" key="live-disk">
-          <div className="monitor-trend-cell-head">
-            <span>磁盘 IO</span>
-            <span className="monitor-trend-cell-unit">实时 60s · B/s</span>
-          </div>
-          <Chart group="monitor-live" height={168} option={buildLiveDiskOption()} />
-        </div>
       </div>
+      {liveOpen && (
+        <div id="monitor-live-panel" className="monitor-live-panel">
+          <div className="monitor-trend-grid monitor-live-grid">
+            <div className="monitor-trend-cell monitor-trend-cell--wide" key="live-rate">
+              <div className="monitor-trend-cell-head">
+                <span>实时网速</span>
+                <span className="monitor-trend-cell-unit">
+                  {`↓ ${fmtRate(live[live.length - 1]?.rx ?? null)} · ↑ ${fmtRate(live[live.length - 1]?.tx ?? null)} · 实时 60s`}
+                </span>
+              </div>
+              <Chart group="monitor-live" height={168} option={buildLiveRateOption()} />
+            </div>
+            <div className="monitor-trend-cell" key="live-net">
+              <div className="monitor-trend-cell-head">
+                <span>网络连接</span>
+                <span className="monitor-trend-cell-unit">实时 60s · 个</span>
+              </div>
+              <Chart group="monitor-live" height={168} option={buildLiveNetOption()} />
+            </div>
+            <div className="monitor-trend-cell" key="live-disk">
+              <div className="monitor-trend-cell-head">
+                <span>磁盘 IO</span>
+                <span className="monitor-trend-cell-unit">实时 60s · B/s</span>
+              </div>
+              <Chart group="monitor-live" height={168} option={buildLiveDiskOption()} />
+            </div>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

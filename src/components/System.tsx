@@ -1,29 +1,26 @@
 /**
- * System —— 「系统」Tab 面板：监控页九大分区。
+ * System —— 「系统」Tab 面板（精简信息架构）。
  *
  * 数据来源：
- * - 实时指标 / PSI / 卡顿指数走 SSE `/api/admin/system/stream`（仅 Tab 激活时建连）；
- * - 进程全量走 REST `/api/admin/services`，每 5s 取样（SSE 不携带进程明细）；
- * - 运行中服务走 REST `/api/admin/system/services`，每 5s 取样；
- * - 概况（操作系统 / 公网 IP / 磁盘 inode / 端口）走 `/api/admin/system/info`，每 60s；
+ * - 实时指标 / PSI / 卡顿指数 / 容器走 SSE `/api/admin/system/stream`（仅 Tab 激活时建连）；
+ * - 进程全量走 REST `/api/admin/services`，服务全量走 `/api/admin/system/services`，
+ *   只在「排障详情」展开且切到对应页签时才加载 / 轮询；
+ * - 概况（操作系统 / 公网 IP / 磁盘 inode / 端口 / 失败单元）走 `/api/admin/system/info`，每 60s；
  * - 趋势走 `/api/admin/system/metrics`，按 1h / 6h / 24h / 7d 切换。
  *
- * 「自动刷新 5s / 关」只控制轮询与 SSE 帧的应用：关闭后已有画面保留，手动刷新会强制
- * 应用下一帧 / 重新拉取一次。KPI 迷你趋势用页面内的滚动缓冲（最多 60 个快照），首帧用
- * SSE 自带的 history 补齐 CPU / 内存；没有历史列的指标等页面积累后自然成形。
- * 磁盘 KPI 主数字取最满的挂载点，卡内逐盘列出用量条；网速 KPI 直接给实时 ↓/↑。
- * Swap KPI 只展示普通 swap（不含 zram）；内存 KPI 把已用拆成普通内存 + zram 物理占用。
- * 失败单元 / 最近登录 / 告警规则不在本页展示：告警由外部看门狗负责。
+ * 首屏只保留 4 张 KPI（CPU / 内存含 Swap 小字 / 磁盘 / 网速）、健康摘要、历史趋势与压力卡；
+ * 实时小图默认折叠在趋势卡「实时」按钮里；磁盘 / 进程 / 服务 / 容器 / 端口 / 系统信息统一
+ * 收进默认收起的「排障详情」，展开后用胶囊分段一次只看一个表。点击 CPU / 内存 KPI 会自动
+ * 展开并切到进程页签，按 cpu / mem_mb 降序（保留原联动语义）。
+ * 「自动刷新 5s / 关」只控制轮询与 SSE 帧的应用：关闭后已有画面保留，手动刷新强制应用一帧。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Segmented, Spin, Typography, theme } from 'antd';
 import {
-  ClockCircleOutlined,
   CloudDownloadOutlined,
   DatabaseOutlined,
   HddOutlined,
   ReloadOutlined,
-  SwapOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons';
 import { getServices, getSystemInfo, getSystemMetrics, getSystemServices } from '../api';
@@ -36,22 +33,22 @@ import type {
 } from '../api';
 import { fmtBytes, fmtDuration, fmtRate } from '../format';
 import {
+  buildHealthSummary,
   memoryBreakdown,
   monitorRangeSpec,
   pickBusiestDisk,
-  stallTone,
   swapSummary,
   thresholdTone,
   type MonitorRange
 } from '../monitor';
-import { CoreBars, KpiCard } from './MonitorKpi';
+import { KpiCard } from './MonitorKpi';
+import MonitorHealth from './MonitorHealth';
 import MonitorTrendGrid from './MonitorTrendGrid';
 import type { LiveTrendSample } from './MonitorTrendGrid';
 import MonitorPressure from './MonitorPressure';
 import MonitorProcessTable from './MonitorProcessTable';
 import MonitorServiceTable from './MonitorServiceTable';
 import MonitorPortTable from './MonitorPortTable';
-import MonitorDiskTable from './MonitorDiskTable';
 import MonitorContainers from './MonitorContainers';
 import MonitorSystemInfo from './MonitorSystemInfo';
 
@@ -61,13 +58,11 @@ interface SystemSnapshot {
   history?: HistoryPoint[];
 }
 
-/** KPI 迷你趋势的一帧；缺列保留 null，不当成 0。 */
+/** KPI 迷你趋势的一帧（CPU / 内存 / 磁盘 / 网速接收）；缺列保留 null，不当成 0。 */
 interface SparkSample {
   cpu: number | null;
   mem: number | null;
   disk: number | null;
-  swap: number | null;
-  stall: number | null;
   /** 网速（接收，byte/s） */
   netRx: number | null;
 }
@@ -78,16 +73,13 @@ function numOrNull(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** 从一份系统快照里取出六条迷你趋势各自的当前值。 */
+/** 从一份系统快照里取出四条迷你趋势各自的当前值。 */
 function sparkSampleOf(data: SystemData | null | undefined): SparkSample {
   const disk = pickBusiestDisk(data?.disks, data?.disk);
-  const swap = swapSummary(data?.memory);
   return {
     cpu: numOrNull(data?.cpu?.usage_percent),
     mem: numOrNull(data?.memory?.percent),
     disk: numOrNull(disk?.percent),
-    swap: swap.enabled ? swap.percent : null,
-    stall: numOrNull(data?.stall_score),
     netRx: numOrNull(data?.network?.rx_rate)
   };
 }
@@ -99,30 +91,16 @@ function pct1(value: unknown): string {
   return Number.isFinite(n) ? n.toFixed(1) + '%' : '—';
 }
 
-/** 带档位圆点的 KPI 副行；颜色不是唯一语义，文字始终存在。 */
-function StallDetail({ level, psi }: { level?: string | null; psi?: number | null }) {
-  const tone = stallTone(level);
-  const color =
-    tone === 'error'
-      ? 'var(--ant-color-error)'
-      : tone === 'warning'
-        ? 'var(--ant-color-warning)'
-        : 'var(--ant-color-success)';
-  return (
-    <span className="monitor-kpi-level">
-      <i className="monitor-kpi-dot" style={{ background: color }} />
-      {level || '—'}
-      {psi == null ? '' : ` · ${(Number(psi) || 0).toFixed(1)}% 时间在等 CPU`}
-    </span>
-  );
-}
+/** 排障详情页签：一次只展示一个表。 */
+type DetailTab = 'processes' | 'services' | 'containers' | 'ports' | 'sysinfo';
 
-const ANCHORS = [
-  ['monitor-disks', '磁盘'],
-  ['monitor-processes', '进程'],
-  ['monitor-services', '服务'],
-  ['monitor-ports', '端口']
-] as const;
+const DETAIL_TAB_OPTIONS: { label: string; value: DetailTab }[] = [
+  { label: '进程', value: 'processes' },
+  { label: '服务', value: 'services' },
+  { label: '容器', value: 'containers' },
+  { label: '端口', value: 'ports' },
+  { label: '系统信息', value: 'sysinfo' }
+];
 
 /**
  * 「系统」Tab 面板；`active` 为 false 时暂停 SSE 与定时拉取，画面保留。
@@ -150,6 +128,8 @@ export default function System({ active }: { active: boolean }) {
   const [trendLoading, setTrendLoading] = useState(true);
   const [spark, setSpark] = useState<SparkSample[]>([]);
   const [liveTrend, setLiveTrend] = useState<LiveTrendSample[]>([]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState<DetailTab>('processes');
 
   const sparkRef = useRef<SparkSample[]>([]);
   const liveTrendRef = useRef<LiveTrendSample[]>([]);
@@ -163,6 +143,16 @@ export default function System({ active }: { active: boolean }) {
   const refresh = useCallback(() => {
     forceFrameRef.current = true;
     setRefreshTick((tick) => tick + 1);
+  }, []);
+
+  // CPU / 内存 KPI 联动：展开排障详情、切到进程页签并按对应列降序，再滚动到详情区。
+  const showProcesses = useCallback((sort: 'cpu' | 'mem_mb') => {
+    setProcessSort(sort);
+    setDetailTab('processes');
+    setDetailsOpen(true);
+    requestAnimationFrame(() => {
+      document.getElementById('monitor-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }, []);
 
   // 系统 SSE：Tab 激活时才建连；自动刷新关闭后连接仍保留，但不再把帧写进页面。
@@ -200,8 +190,6 @@ export default function System({ active }: { active: boolean }) {
           cpu: numOrNull(point.cpu),
           mem: numOrNull(point.mem_percent),
           disk: null,
-          swap: null,
-          stall: null,
           netRx: null
         }));
         sparkRef.current = [...seed, current].slice(-60);
@@ -269,9 +257,9 @@ export default function System({ active }: { active: boolean }) {
     };
   }, [active, refreshTick]);
 
-  // 进程全量：每 5s 一次；自动刷新关闭后只保留手动触发的一次拉取。
+  // 进程全量：仅在排障详情展开且处于进程页签时每 5s 拉取；收起后停止轮询。
   useEffect(() => {
-    if (!active) return;
+    if (!active || !detailsOpen || detailTab !== 'processes') return;
     let disposed = false;
     let timer: ReturnType<typeof setInterval> | null = null;
     let ctrl: AbortController | null = null;
@@ -315,11 +303,11 @@ export default function System({ active }: { active: boolean }) {
       document.removeEventListener('visibilitychange', onVisibility);
       stop();
     };
-  }, [active, refreshTick, auto]);
+  }, [active, detailsOpen, detailTab, refreshTick, auto]);
 
-  // 服务全量：每 5s 一次；失败保留上一帧。
+  // 服务全量：仅在排障详情展开且处于服务页签时每 5s 拉取；失败保留上一帧。
   useEffect(() => {
-    if (!active) return;
+    if (!active || !detailsOpen || detailTab !== 'services') return;
     let disposed = false;
     let timer: ReturnType<typeof setInterval> | null = null;
     let ctrl: AbortController | null = null;
@@ -362,7 +350,7 @@ export default function System({ active }: { active: boolean }) {
       document.removeEventListener('visibilitychange', onVisibility);
       stop();
     };
-  }, [active, refreshTick, auto]);
+  }, [active, detailsOpen, detailTab, refreshTick, auto]);
 
   // 概况（操作系统 / 磁盘 inode / 端口 / 失败单元 / 登录）：60s 一次。
   useEffect(() => {
@@ -459,35 +447,42 @@ export default function System({ active }: { active: boolean }) {
 
   const cpu = data?.cpu;
   const memory = data?.memory;
-  const stallScore = numOrNull(data?.stall_score);
   const net = data?.network;
   const netRx = numOrNull(net?.rx_rate);
   const netTx = numOrNull(net?.tx_rate);
-  const cpuPsi60 = numOrNull(data?.psi?.cpu?.some?.avg60);
   const cpuTone = thresholdTone(cpu?.usage_percent, 70, 85);
   const memTone = thresholdTone(memory?.percent, 80, 90);
   const diskTone = thresholdTone(busyDisk?.percent, 75, 85);
   const memSplit = memoryBreakdown(memory);
   const swap = swapSummary(memory);
-  const swapTone = thresholdTone(swap.percent, 50, 80);
   const zramSwapConfigured = numOrNull(memory?.zram?.swapTotal) ?? 0;
   const memDetail = memSplit.hasZram
     ? `普通 ${fmtBytes(memSplit.usedWithoutZram)} + zram ${fmtBytes(memSplit.zramUsed)} / ${fmtBytes(memSplit.total)}`
     : `${fmtBytes(memSplit.used)} / ${fmtBytes(memSplit.total)}`;
-  const swapValue = !swap.known ? '—' : !swap.enabled ? '未启用' : pct1(swap.percent);
-  const swapDetail = !swap.known
-    ? '—'
+  const swapLine = !swap.known
+    ? 'Swap —'
     : !swap.enabled
-      ? zramSwapConfigured > 0
-        ? '仅 zram，已计入内存'
-        : '无普通 swap'
-      : `${fmtBytes(swap.used)} / ${fmtBytes(swap.total)}`;
+      ? `Swap 未启用${zramSwapConfigured > 0 ? '（仅 zram，已计入内存）' : ''}`
+      : `Swap 已用 ${fmtBytes(swap.used)} / ${fmtBytes(swap.total)}（${pct1(swap.percent)}）`;
+
+  const health = useMemo(() => {
+    if (!data && !info) return null;
+    return buildHealthSummary({
+      cpuPercent: data?.cpu?.usage_percent,
+      memPercent: data?.memory?.percent,
+      diskMount: busyDisk?.mount,
+      diskPercent: busyDisk?.percent,
+      swapPercent: swap.enabled ? swap.percent : null,
+      stallLevel: data?.stall_level,
+      stallScore: data?.stall_score,
+      failedUnits: info?.systemd?.failed?.length ?? 0,
+      containers: data?.containers
+    });
+  }, [data, info, busyDisk, swap.enabled, swap.percent]);
 
   const sparkCpu = spark.map((sample) => sample.cpu);
   const sparkMem = spark.map((sample) => sample.mem);
   const sparkDisk = spark.map((sample) => sample.disk);
-  const sparkSwap = spark.map((sample) => sample.swap);
-  const sparkStall = spark.map((sample) => sample.stall);
   const sparkNet = spark.map((sample) => sample.netRx);
 
   const host = info?.hostname || data?.hostname;
@@ -532,13 +527,7 @@ export default function System({ active }: { active: boolean }) {
         </div>
       </div>
 
-      <nav className="monitor-anchors" aria-label="监控分区">
-        {ANCHORS.map(([id, label]) => (
-          <a key={id} href={`#${id}`}>
-            {label}
-          </a>
-        ))}
-      </nav>
+      {health && <MonitorHealth summary={health} />}
 
       {error && <Alert type="error" showIcon message={error} />}
 
@@ -553,24 +542,16 @@ export default function System({ active }: { active: boolean }) {
         <KpiCard
           label="CPU"
           icon={<ThunderboltOutlined />}
-          onClick={() => {
-            setProcessSort('cpu');
-            document.getElementById('monitor-processes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
+          onClick={() => showProcesses('cpu')}
           value={cpu?.usage_percent == null ? '—' : pct1(cpu.usage_percent)}
           detail={`15s ${pct1(cpu?.usage_15s)} · 60s ${pct1(cpu?.usage_60s)}`}
           spark={sparkCpu}
           tone={cpuTone}
-        >
-          <CoreBars cores={cpu?.per_core} />
-        </KpiCard>
+        />
         <KpiCard
           label="内存"
           icon={<DatabaseOutlined />}
-          onClick={() => {
-            setProcessSort('mem_mb');
-            document.getElementById('monitor-processes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
+          onClick={() => showProcesses('mem_mb')}
           value={memory?.percent == null ? '—' : pct1(memory.percent)}
           detail={memDetail}
           spark={sparkMem}
@@ -583,6 +564,7 @@ export default function System({ active }: { active: boolean }) {
               <span>zram 压缩前 {fmtBytes(memSplit.zramOrigSize)}</span>
             )}
           </div>
+          <div className="monitor-memory-swap monitor-num">{swapLine}</div>
         </KpiCard>
         <KpiCard
           label={`磁盘${busyDisk?.mount ? ' ' + busyDisk.mount : ''}`}
@@ -632,22 +614,6 @@ export default function System({ active }: { active: boolean }) {
           </div>
         </KpiCard>
         <KpiCard
-          label="Swap"
-          icon={<SwapOutlined />}
-          value={swapValue}
-          detail={swapDetail}
-          spark={sparkSwap}
-          tone={swapTone}
-        />
-        <KpiCard
-          label="卡顿指数"
-          icon={<ClockCircleOutlined />}
-          value={stallScore == null ? '—' : stallScore.toFixed(1)}
-          detail={<StallDetail level={data?.stall_level} psi={cpuPsi60} />}
-          spark={sparkStall}
-          tone={stallTone(data?.stall_level)}
-        />
-        <KpiCard
           label="网速"
           icon={<CloudDownloadOutlined />}
           value={`↓ ${fmtRate(netRx)}`}
@@ -673,33 +639,60 @@ export default function System({ active }: { active: boolean }) {
         </div>
       </div>
 
-      <section id="monitor-disks" className="monitor-section">
-        <MonitorDiskTable disks={diskRows} live={data?.disks} loading={infoLoading && info == null} />
+      <section id="monitor-details" className="monitor-details">
+        <button
+          type="button"
+          className="monitor-details-toggle"
+          aria-expanded={detailsOpen}
+          aria-controls="monitor-details-panel"
+          onClick={() => setDetailsOpen((open) => !open)}
+        >
+          <span className="monitor-details-heading">排障详情</span>
+          <span className="monitor-details-hint">进程 · 服务 · 容器 · 端口 · 系统信息</span>
+          <span className="monitor-details-action" aria-hidden="true">
+            {detailsOpen ? '收起' : '展开'}
+          </span>
+        </button>
+
+        {detailsOpen && (
+          <div id="monitor-details-panel" className="monitor-details-panel">
+            <div className="monitor-details-tabs">
+              <Segmented
+                value={detailTab}
+                onChange={(value) => setDetailTab(value as DetailTab)}
+                options={DETAIL_TAB_OPTIONS}
+              />
+            </div>
+            {detailTab === 'processes' && (
+              <MonitorProcessTable
+                sortBy={processSort}
+                processes={processes}
+                total={processCount}
+                loading={processLoading && processes.length === 0}
+              />
+            )}
+            {detailTab === 'services' && (
+              <MonitorServiceTable
+                services={services}
+                loading={serviceLoading && services.length === 0}
+              />
+            )}
+            {detailTab === 'containers' && (
+              <MonitorContainers containers={data?.containers ?? []} />
+            )}
+            {detailTab === 'ports' && (
+              <MonitorPortTable
+                ports={info?.ports?.items ?? []}
+                error={infoError || info?.ports?.error}
+                loading={infoLoading && info == null}
+              />
+            )}
+            {detailTab === 'sysinfo' && (
+              <MonitorSystemInfo info={info} loading={infoLoading && info == null} />
+            )}
+          </div>
+        )}
       </section>
-
-      <section id="monitor-processes" className="monitor-section">
-        <MonitorProcessTable sortBy={processSort}
-          processes={processes}
-          total={processCount}
-          loading={processLoading && processes.length === 0}
-        />
-      </section>
-
-      <section id="monitor-services" className="monitor-section">
-        <MonitorServiceTable services={services} loading={serviceLoading && services.length === 0} />
-      </section>
-
-      <section id="monitor-ports" className="monitor-section">
-        <MonitorContainers containers={data?.containers ?? []} />
-
-        <MonitorPortTable
-          ports={info?.ports?.items ?? []}
-          error={infoError || info?.ports?.error}
-          loading={infoLoading && info == null}
-        />
-      </section>
-
-      <MonitorSystemInfo info={info} loading={infoLoading && info == null} />
     </div>
   );
 }

@@ -1,13 +1,13 @@
 /**
- * MonitorPressure —— 监控页右侧「压力与负载」：PSI 三条 avg60 压力条 + 1/5/15 分钟负载
- * + 阻塞进程 / 15s 平均 + CPU 温度（有热区时展示）。
+ * MonitorPressure —— 监控页右侧「压力与负载」：PSI 三条 avg60 压力条 + 卡顿指数
+ * + 1/5/15 分钟负载 + 阻塞进程 / 15s 平均 + CPU 温度（有热区时展示）。
  *
  * PSI 值来自系统 SSE 的 `psi`，温度来自 `/api/admin/system/info`。宽度按 0–100 映射，
  * 颜色按需求书阈值（<20 主色、20–50 warning、>50 error）。数值常驻条右侧，颜色不是唯一语义。
  */
 import { Card, Tooltip, Typography, theme } from 'antd';
 import type { PsiInfo, SystemData, SystemTemperature } from '../api';
-import { pressureTone } from '../monitor';
+import { pressureTone, stallTone } from '../monitor';
 import { fmtDuration, fmtPct } from '../format';
 
 export interface MonitorPressureProps {
@@ -52,6 +52,12 @@ export default function MonitorPressure({ data, temperatures }: MonitorPressureP
     handles?.percent == null || !Number.isFinite(Number(handles.percent))
       ? null
       : Number(handles.percent);
+  const stallScore =
+    data?.stall_score == null || !Number.isFinite(Number(data.stall_score))
+      ? null
+      : Number(data.stall_score);
+  const stallLevel = data?.stall_level || null;
+  const stall = stallTone(stallLevel);
 
   return (
     <Card className="monitor-card" title="压力与负载" style={{ height: '100%' }}>
@@ -92,6 +98,18 @@ export default function MonitorPressure({ data, temperatures }: MonitorPressureP
             </div>
           );
         })}
+      </div>
+
+      <div className="monitor-stall" role="group" aria-label="卡顿指数">
+        <Typography.Text type="secondary" className="monitor-card-note">
+          卡顿指数
+        </Typography.Text>
+        <span className="monitor-stall-value monitor-num">
+          {stallScore == null ? '—' : stallScore.toFixed(1)}
+        </span>
+        <span className={`monitor-stall-level monitor-stall-level--${stall}`}>
+          {stallLevel || '—'}
+        </span>
       </div>
 
       <div className="monitor-load">

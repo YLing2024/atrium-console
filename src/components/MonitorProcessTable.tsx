@@ -5,7 +5,7 @@
  * 本组件不截断行数：搜索 / 排序 / 分页全部在本地完成，默认按 CPU 降序。
  * 列可见性用「列」按钮的复选框控制，至少保留名称列，避免出现无法识别的空表。
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Checkbox, Input, Popover, Table, Tag, Typography } from 'antd';
 import type { TableColumnsType } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
@@ -75,7 +75,6 @@ const allColumns: TableColumnsType<ProcessInfo> = [
     width: 88,
     align: 'right',
     className: 'monitor-num',
-    defaultSortOrder: 'descend',
     sorter: (a, b) => Number(a.cpu ?? 0) - Number(b.cpu ?? 0),
     sortDirections: ['descend', 'ascend'],
     render: (value: number | undefined) =>
@@ -189,11 +188,27 @@ const allColumns: TableColumnsType<ProcessInfo> = [
 export default function MonitorProcessTable({ processes, total, loading, sortBy }: MonitorProcessTableProps) {
   const [query, setQuery] = useState('');
   const [hidden, setHidden] = useState<Set<ProcessColumnKey>>(new Set());
+  const [sortState, setSortState] = useState<{ key: ProcessColumnKey; order: 'ascend' | 'descend' } | null>({
+    key: 'cpu',
+    order: 'descend'
+  });
+
+  // KPI 卡片联动：外部传入 cpu / mem_mb 时切到对应列降序，同时保留手动点表头排序能力。
+  useEffect(() => {
+    if (sortBy === 'cpu') setSortState({ key: 'cpu', order: 'descend' });
+    else if (sortBy === 'mem_mb') setSortState({ key: 'mem_mb', order: 'descend' });
+  }, [sortBy]);
 
   const rows = useMemo(() => filterProcesses(processes, query), [processes, query]);
   const columns = useMemo(
-    () => allColumns.filter((column) => !hidden.has(column.key as ProcessColumnKey)),
-    [hidden]
+    () =>
+      allColumns
+        .filter((column) => !hidden.has(column.key as ProcessColumnKey))
+        .map((column) => ({
+          ...column,
+          sortOrder: sortState && sortState.key === column.key ? sortState.order : null
+        })),
+    [hidden, sortState]
   );
   const totalCount = total ?? processes.length;
 
@@ -260,6 +275,15 @@ export default function MonitorProcessTable({ processes, total, loading, sortBy 
           scroll={{ x: 'max-content', y: 480 }}
         locale={{ emptyText: '—' }}
         pagination={false}
+        onChange={(_pagination, _filters, sorter) => {
+          const single = Array.isArray(sorter) ? sorter[0] : sorter;
+          const key = single?.columnKey as ProcessColumnKey | undefined;
+          if (key && (single?.order === 'ascend' || single?.order === 'descend')) {
+            setSortState({ key, order: single.order });
+          } else {
+            setSortState(null);
+          }
+        }}
       />
       {rows.length === 0 && !loading && processes.length > 0 && (
         <Tag className="monitor-table-empty-tag">没有匹配的进程</Tag>

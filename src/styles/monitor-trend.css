@@ -107,6 +107,25 @@
   flex: 0 0 auto;
 }
 
+.monitor-trend-card .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.monitor-trend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.monitor-live-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-line);
+}
+
 .monitor-trend-note {
   margin-bottom: 12px;
   line-height: 1.5;
@@ -182,6 +201,38 @@
   height: 100%;
   border-radius: inherit;
   transition: width var(--admin-dur-fast) var(--admin-ease);
+}
+
+.monitor-stall {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+}
+
+.monitor-stall-value {
+  font-family: var(--admin-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.monitor-stall-level {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-success);
+}
+
+.monitor-stall-level--warning {
+  color: var(--admin-warning);
+}
+
+.monitor-stall-level--error {
+  color: var(--admin-error);
 }
 
 .monitor-load {

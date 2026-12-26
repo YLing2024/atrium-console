@@ -441,3 +441,103 @@ export function formatTrendTooltip(ts: number): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+/** 健康摘要里的一个注意项；level 对应阈值/卡顿的 warning / error 档位。 */
+export interface HealthIssue {
+  key: 'cpu' | 'memory' | 'disk' | 'swap' | 'stall' | 'failedUnits' | 'containers';
+  level: 'warning' | 'error';
+  /** 可直接展示的短文本，例如「CPU 78.0% 偏高」/「2 个失败服务」 */
+  text: string;
+}
+
+/** 顶部健康摘要输入：全部来自现有 SSE / system info 字段，缺字段时视为未知、不误报。 */
+export interface SystemHealthInput {
+  cpuPercent?: number | null;
+  memPercent?: number | null;
+  diskMount?: string | null;
+  diskPercent?: number | null;
+  swapPercent?: number | null;
+  stallLevel?: string | null;
+  stallScore?: number | null;
+  failedUnits?: number | null;
+  containers?: ReadonlyArray<{ state?: string; status?: string } | null | undefined> | null;
+}
+
+/** 顶部健康摘要结果；issues 为空时 level 为 normal。 */
+export interface SystemHealthSummary {
+  level: 'normal' | 'warning' | 'error';
+  issues: HealthIssue[];
+}
+
+/**
+ * 把现有监控字段汇总成紧凑健康摘要（不改后端、不新造指标）。
+ * - CPU 70/85、内存 80/90、磁盘 75/85、Swap 80/90 与 KPI 阈值同口径；
+ * - failed 服务取 `/api/admin/system/info` 的 `systemd.failed` 数量；
+ * - 容器非 running 或 status 含 unhealthy 视为异常；
+ * - 卡顿沿用后端 `stall_level` 文案（有压力 / 明显卡顿）。
+ * @param input 现有监控数据快照（字段可缺，null/非法值不产生误报）
+ */
+export function buildHealthSummary(input: SystemHealthInput): SystemHealthSummary {
+  const issues: HealthIssue[] = [];
+  const addMetric = (
+    key: HealthIssue['key'],
+    name: string,
+    value: number | null | undefined,
+    warn: number,
+    danger: number
+  ) => {
+    const n = Number(value);
+    if (value == null || !Number.isFinite(n)) return;
+    const tone = thresholdTone(n, warn, danger);
+    if (tone === 'normal') return;
+    issues.push({
+      key,
+      level: tone,
+      text: `${name} ${n.toFixed(1)}% ${tone === 'error' ? '过高' : '偏高'}`
+    });
+  };
+
+  addMetric('cpu', 'CPU', input.cpuPercent, 70, 85);
+  addMetric('memory', '内存', input.memPercent, 80, 90);
+  const diskName = input.diskMount ? `磁盘 ${input.diskMount}` : '磁盘';
+  addMetric('disk', diskName, input.diskPercent, 75, 85);
+  addMetric('swap', 'Swap', input.swapPercent, 80, 90);
+
+  const stall = stallTone(input.stallLevel);
+  if (stall !== 'normal') {
+    const score =
+      input.stallScore == null || !Number.isFinite(Number(input.stallScore))
+        ? ''
+        : `（${Number(input.stallScore).toFixed(1)}）`;
+    issues.push({
+      key: 'stall',
+      level: stall,
+      text: `卡顿 ${input.stallLevel || ''}${score}`.trim()
+    });
+  }
+
+  const failed = Number(input.failedUnits);
+  if (Number.isFinite(failed) && failed > 0) {
+    issues.push({ key: 'failedUnits', level: 'warning', text: `${failed} 个失败服务` });
+  }
+
+  const containers = Array.isArray(input.containers) ? input.containers : [];
+  const unhealthy = containers.filter((item) => {
+    if (!item) return false;
+    const state = String(item.state || '').toLowerCase();
+    const status = String(item.status || '').toLowerCase();
+    return (state !== '' && state !== 'running') || status.includes('unhealthy');
+  }).length;
+  if (unhealthy > 0) {
+    issues.push({ key: 'containers', level: 'warning', text: `${unhealthy} 个容器未运行` });
+  }
+
+  return {
+    level: issues.some((issue) => issue.level === 'error')
+      ? 'error'
+      : issues.length > 0
+        ? 'warning'
+        : 'normal',
+    issues
+  };
+}

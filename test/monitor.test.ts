@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MONITOR_METRICS,
+  buildHealthSummary,
   buildSparkGeometry,
   columnValues,
   coreTone,
@@ -248,4 +249,50 @@ test('swapSummary：只取普通 swap，仅 zram 时显示未启用', () => {
   assert.equal(unknown.known, false);
   assert.equal(unknown.enabled, false);
   assert.equal(unknown.percent, null);
+});
+
+test('buildHealthSummary：无异常时为 normal 且不误报缺失字段', () => {
+  const res = buildHealthSummary({
+    cpuPercent: 12,
+    memPercent: 40,
+    diskMount: '/',
+    diskPercent: 30,
+    stallLevel: '顺畅',
+    failedUnits: 0,
+    containers: [{ state: 'running', status: 'Up 2 hours' }]
+  });
+  assert.deepEqual(res, { level: 'normal', issues: [] });
+  assert.equal(buildHealthSummary({}).level, 'normal');
+});
+
+test('buildHealthSummary：阈值 / 失败服务 / 容器 / 卡顿按现有字段汇总', () => {
+  const res = buildHealthSummary({
+    cpuPercent: 86,
+    memPercent: 82,
+    diskMount: '/data',
+    diskPercent: 76,
+    swapPercent: 81,
+    stallLevel: '有压力',
+    stallScore: 2.4,
+    failedUnits: 2,
+    containers: [{ state: 'exited' }, { state: 'running', status: 'Up (unhealthy)' }]
+  });
+  assert.equal(res.level, 'error');
+  assert.deepEqual(
+    res.issues.map((i) => [i.key, i.level]),
+    [
+      ['cpu', 'error'],
+      ['memory', 'warning'],
+      ['disk', 'warning'],
+      ['swap', 'warning'],
+      ['stall', 'warning'],
+      ['failedUnits', 'warning'],
+      ['containers', 'warning']
+    ]
+  );
+  assert.match(res.issues[0].text, /CPU 86\.0% 过高/);
+  assert.match(res.issues[2].text, /磁盘 \/data 76\.0% 偏高/);
+  assert.match(res.issues[4].text, /卡顿 有压力（2\.4）/);
+  assert.equal(res.issues[5].text, '2 个失败服务');
+  assert.equal(res.issues[6].text, '2 个容器未运行');
 });

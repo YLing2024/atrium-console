@@ -72,19 +72,6 @@
   margin-top: 8px;
 }
 
-.monitor-disk-usage {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.monitor-disk-usage .ant-progress {
-  flex: 1 1 auto;
-  min-width: 60px;
-  margin: 0;
-}
-
 .monitor-audit-note {
   display: block;
   font-size: 13px;

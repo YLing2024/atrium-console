@@ -156,7 +156,7 @@
 /* ---------- KPI 带：桌面 3×2；≥1600 六列；平板两列；手机单列 ---------- */
 .monitor-kpis {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--admin-gap-card);
   align-items: stretch;
 }
@@ -347,47 +347,6 @@
   color: var(--admin-text-3);
 }
 
-.monitor-core-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px;
-  height: 36px;
-  margin-top: 2px;
-  padding: 6px 8px;
-  border-radius: var(--admin-radius-control);
-  background: var(--admin-surface-2);
-}
-
-.monitor-core-bars--empty {
-  background: var(--admin-surface-2);
-}
-
-.monitor-core-bar-track {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border-radius: var(--admin-radius-pill);
-  outline: none;
-}
-
-.monitor-core-bar-track:focus-visible {
-  box-shadow: 0 0 0 2px var(--admin-accent);
-}
-
-.monitor-core-bar {
-  display: block;
-  width: 5px;
-  max-width: 100%;
-  min-height: 2px;
-  border-radius: var(--admin-radius-pill);
-  transition: height var(--admin-dur-fast) var(--admin-ease),
-    background var(--admin-dur-fast) var(--admin-ease);
-}
-
 .monitor-memory-extra {
   display: flex;
   flex-wrap: wrap;
@@ -398,24 +357,149 @@
   font-variant-numeric: tabular-nums;
 }
 
-.monitor-kpi-level {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+/* 内存卡内的 Swap 小字行（原独立 Swap 卡并入） */
+.monitor-memory-swap {
+  margin-top: -2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--admin-text-3);
 }
 
-.monitor-kpi-dot {
-  width: 6px;
-  height: 6px;
+/* ---------- 顶部健康摘要：正常时一行弱提示，异常时按条列出 ---------- */
+.monitor-health {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-text-2);
+}
+
+.monitor-health-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  flex: 0 0 6px;
+  background: var(--admin-success);
+}
+
+.monitor-health--warning .monitor-health-dot {
+  background: var(--admin-warning);
+}
+
+.monitor-health--error .monitor-health-dot {
+  background: var(--admin-error);
+}
+
+.monitor-health-text {
+  color: var(--admin-text-2);
+}
+
+.monitor-health-title {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+.monitor-health-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.monitor-health-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.monitor-health-chip--error {
+  background: var(--admin-error-soft);
+  color: var(--admin-error);
+}
+
+/* ---------- 排障详情：默认收起的一行入口 + 展开后的胶囊分段表 ---------- */
+.monitor-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.monitor-details-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: var(--admin-radius-card);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+  color: var(--admin-text-2);
+  text-align: left;
+  transition: box-shadow var(--admin-dur) var(--admin-ease),
+    transform var(--admin-dur) var(--admin-ease);
+}
+
+.monitor-details-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--admin-shadow-lg);
+}
+
+.monitor-details-toggle:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+.monitor-details-heading {
+  font-family: var(--admin-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.monitor-details-hint {
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
+.monitor-details-action {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-accent-strong);
+}
+
+.monitor-details-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.monitor-details-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.monitor-details-tabs .ant-segmented {
+  flex: 0 0 auto;
 }
 
 /* ---------- 响应式（页面 / KPI） ---------- */
-@media (min-width: 1600px) {
+@media (max-width: 1100px) {
   .monitor-kpis {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -434,6 +518,14 @@
     width: 100%;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .monitor-details-toggle {
+    padding: 12px 16px;
+  }
+
+  .monitor-details-action {
+    margin-left: 0;
   }
 }
 
