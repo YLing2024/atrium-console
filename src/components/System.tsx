@@ -539,8 +539,9 @@ export default function System({ active }: { active: boolean }) {
         </div>
       )}
 
-      <div className="monitor-kpis">
+      <div className="monitor-kpis monitor-bento-kpis">
         <KpiCard
+          className="monitor-kpi--cpu"
           label="CPU"
           icon={<ThunderboltOutlined />}
           onClick={() => showProcesses('cpu')}
@@ -552,6 +553,7 @@ export default function System({ active }: { active: boolean }) {
           <MonitorCores cores={cpu?.per_core} />
         </KpiCard>
         <KpiCard
+          className="monitor-kpi--memory"
           label="内存"
           icon={<DatabaseOutlined />}
           onClick={() => showProcesses('mem_mb')}
@@ -570,6 +572,7 @@ export default function System({ active }: { active: boolean }) {
           <div className="monitor-memory-swap monitor-num">{swapLine}</div>
         </KpiCard>
         <KpiCard
+          className="monitor-kpi--disk"
           label={`磁盘${busyDisk?.mount ? ' ' + busyDisk.mount : ''}`}
           icon={<HddOutlined />}
           value={busyDisk?.percent == null ? '—' : pct1(busyDisk.percent)}
@@ -617,6 +620,7 @@ export default function System({ active }: { active: boolean }) {
           </div>
         </KpiCard>
         <KpiCard
+          className="monitor-kpi--net"
           label="网速"
           icon={<CloudDownloadOutlined />}
           value={`↓ ${fmtRate(netRx)}`}
@@ -627,17 +631,15 @@ export default function System({ active }: { active: boolean }) {
         />
       </div>
 
-      <div className="monitor-main">
-        <div className="monitor-span-8">
-          <MonitorTrendGrid
-            range={range}
-            onRangeChange={setRange}
-            points={trendPoints}
-            loading={trendLoading}
-            live={liveTrend}
-          />
-        </div>
-        <div className="monitor-span-4">
+      <div className="monitor-dashboard monitor-bento">
+        <MonitorTrendGrid
+          range={range}
+          onRangeChange={setRange}
+          points={trendPoints}
+          loading={trendLoading}
+          live={liveTrend}
+        />
+        <div className="monitor-bento-span-4 monitor-pressure-slot">
           <MonitorPressure data={data} temperatures={info?.temperatures} />
         </div>
       </div>

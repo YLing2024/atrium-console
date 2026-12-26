@@ -156,22 +156,37 @@
 /* ---------- KPI 带：桌面 3×2；≥1600 六列；平板两列；手机单列 ---------- */
 .monitor-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--admin-gap-card);
-  align-items: stretch;
+  align-items: start;
+  grid-auto-flow: dense;
+}
+
+.monitor-kpi--cpu {
+  grid-column: span 5;
+}
+
+.monitor-kpi--memory {
+  grid-column: span 3;
+}
+
+.monitor-kpi--disk {
+  grid-column: span 2;
+}
+
+.monitor-kpi--net {
+  grid-column: span 2;
 }
 
 .monitor-kpi-card.ant-card {
   min-width: 0;
   border-radius: var(--admin-radius-card);
-  height: 100%;
 }
 
 .monitor-kpi-card .ant-card-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: 100%;
   min-width: 0;
   padding: 20px;
 }
@@ -201,6 +216,7 @@
 
 .monitor-kpi-heading {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -220,6 +236,7 @@
 }
 
 .monitor-kpi-label {
+  min-width: 0;
   font-size: 12px;
   line-height: 1.4;
   color: var(--admin-text-2);
@@ -228,11 +245,39 @@
   text-overflow: ellipsis;
 }
 
+
 .monitor-spark {
   flex: 0 0 auto;
   width: 72px;
   height: 36px;
   overflow: visible;
+}
+
+/* 窄卡（磁盘 / 网速）的图标与迷你趋势压缩，避免 1440px 下挤压标题 */
+.monitor-kpi--disk .monitor-kpi-top,
+.monitor-kpi--net .monitor-kpi-top {
+  gap: 6px;
+}
+
+.monitor-kpi--disk .monitor-kpi-heading,
+.monitor-kpi--net .monitor-kpi-heading {
+  gap: 6px;
+}
+
+.monitor-kpi--disk .monitor-kpi-icon,
+.monitor-kpi--net .monitor-kpi-icon {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.monitor-kpi--disk .monitor-spark,
+.monitor-kpi--net .monitor-spark {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 24px;
 }
 
 .monitor-kpi-value {
@@ -591,15 +636,15 @@
 }
 
 /* ---------- 响应式（页面 / KPI） ---------- */
-@media (max-width: 1100px) {
-  .monitor-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1200px) {
+  .monitor-kpi--cpu {
+    grid-column: span 12;
   }
-}
 
-@media (max-width: 900px) {
-  .monitor-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .monitor-kpi--memory,
+  .monitor-kpi--disk,
+  .monitor-kpi--net {
+    grid-column: span 4;
   }
 }
 
@@ -623,11 +668,16 @@
   }
 }
 
-@media (max-width: 480px) {
-  .monitor-kpis {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 767px) {
+  .monitor-kpi--cpu,
+  .monitor-kpi--memory,
+  .monitor-kpi--disk,
+  .monitor-kpi--net {
+    grid-column: 1 / -1;
   }
+}
 
+@media (max-width: 480px) {
   .monitor-kpi-value {
     font-size: 28px;
   }

@@ -60,7 +60,7 @@ export default function MonitorPressure({ data, temperatures }: MonitorPressureP
   const stall = stallTone(stallLevel);
 
   return (
-    <Card className="monitor-card" title="压力与负载" style={{ height: '100%' }}>
+    <Card className="monitor-card" title="压力与负载">
       <Typography.Text type="secondary" className="monitor-card-note">
         some avg60
       </Typography.Text>

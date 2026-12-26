@@ -100,6 +100,8 @@ export interface KpiCardProps {
   compactValue?: boolean;
   /** 主数字正下方的第二行数值（如网速的「↑ 发送」），字号略小、同权重 */
   valueSecondary?: string;
+  /** 外层 Card 额外类名（用于 Bento 栅格跨列等布局） */
+  className?: string;
 }
 
 /**
@@ -117,7 +119,8 @@ export function KpiCard({
   icon,
   onClick,
   compactValue = false,
-  valueSecondary
+  valueSecondary,
+  className
 }: KpiCardProps) {
   const { token } = theme.useToken();
   const color =
@@ -140,8 +143,10 @@ export function KpiCard({
 
   return (
     <Card
-      className={onClick ? 'monitor-kpi-card monitor-kpi-card--clickable' : 'monitor-kpi-card'}
-      style={{ height: '100%', cursor: onClick ? 'pointer' : undefined }}
+      className={[className, 'monitor-kpi-card', onClick ? 'monitor-kpi-card--clickable' : '']
+        .filter(Boolean)
+        .join(' ')}
+      style={{ cursor: onClick ? 'pointer' : undefined }}
       onClick={onClick}
       onKeyDown={onClick ? handleKeyDown : undefined}
       role={onClick ? 'button' : undefined}

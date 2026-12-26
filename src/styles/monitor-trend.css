@@ -3,37 +3,104 @@
    与 monitoring.css 同属监控页分区，在 styles.css 中紧随其后加载；只消费 --admin-* 令牌。
    ========================================================================== */
 
-/* ---------- 趋势 + 压力：8/4 栅格 ---------- */
-.monitor-main {
+/* ---------- Bento 栅格：趋势四卡 + 实时卡 + 压力卡（12 列） ---------- */
+.monitor-dashboard {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--admin-gap-card);
+  align-items: start;
+  grid-auto-flow: dense;
   min-width: 0;
 }
 
-.monitor-main > * {
+.monitor-bento-span-6 {
+  grid-column: span 6;
   min-width: 0;
 }
 
-.monitor-span-8 {
-  grid-column: span 8;
-}
-
-.monitor-span-4 {
+.monitor-bento-span-4 {
   grid-column: span 4;
+  min-width: 0;
 }
 
-/* 必须在 monitor-trend.css 内声明：本文件晚于 monitoring.css 导入，
-   若写在 monitoring.css 的媒体查询里会被这里的基础 span 规则覆盖。 */
-@media (max-width: 900px) {
-  .monitor-span-8,
-  .monitor-span-4 {
-    grid-column: 1 / -1;
-  }
+.monitor-pressure-slot {
+  min-width: 0;
+}
+
+.monitor-chart-toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.monitor-chart-toolbar-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-text-3);
+}
+
+.monitor-chart-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .monitor-card .ant-card-extra {
   min-width: 0;
+}
+
+.monitor-trend-card .ant-card-body {
+  min-width: 0;
+  padding: 16px 18px 14px;
+}
+
+.monitor-trend-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 6px;
+}
+
+.monitor-trend-card-title {
+  min-width: 0;
+  font-family: var(--admin-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--admin-text);
+  white-space: nowrap;
+}
+
+.monitor-trend-card-title.ant-btn {
+  height: auto;
+  padding: 0;
+  color: var(--admin-accent-strong);
+  font-family: var(--admin-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.monitor-trend-card-unit {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--admin-text-3);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* 实时三卡用 display:contents 直接参与外层 12 列 Bento 栅格 */
+.monitor-live-cards {
+  display: contents;
 }
 
 .monitor-toolbar {
@@ -91,86 +158,6 @@
   display: block;
   font-size: 12px;
   color: var(--admin-text-2);
-}
-
-.monitor-trend-toolbar {
-  justify-content: flex-start;
-}
-
-.monitor-trend-card .ant-card-head-title {
-  flex: 0 0 auto;
-  overflow: visible;
-  text-overflow: clip;
-}
-
-.monitor-trend-card .ant-card-extra {
-  flex: 0 0 auto;
-}
-
-.monitor-trend-card .ant-card-head-wrapper {
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-
-.monitor-trend-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.monitor-live-panel {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--admin-line);
-}
-
-.monitor-trend-note {
-  margin-bottom: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 560px) {
-  .monitor-trend-note {
-    display: none;
-  }
-}
-
-/* 趋势区：多图共享时间轴（2×2 桌面 / 单列窄屏） */
-.monitor-trend-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.monitor-trend-cell--wide {
-  grid-column: span 2;
-}
-
-.monitor-trend-cell {
-  min-width: 0;
-  padding: 8px 10px 2px;
-  border-radius: var(--admin-radius-tile);
-  background: var(--admin-surface-2);
-}
-
-.monitor-trend-cell-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 8px;
-  font-size: 12px;
-  color: var(--admin-text-2);
-}
-
-.monitor-trend-cell-unit {
-  font-size: 11px;
-  color: var(--admin-text-3);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 /* ---------- 压力与负载 ---------- */
@@ -331,17 +318,25 @@
 }
 
 /* ---------- 响应式（趋势 / 压力） ---------- */
-@media (max-width: 767px) {
-  .monitor-trend-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 1200px) {
+  .monitor-dashboard .monitor-bento-span-6 {
+    grid-column: 1 / -1;
   }
 
-  .monitor-trend-cell--wide {
-    grid-column: span 1;
+  .monitor-dashboard .monitor-bento-span-4 {
+    grid-column: span 6;
+  }
+
+  .monitor-dashboard .monitor-pressure-slot {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 767px) {
+  .monitor-dashboard .monitor-bento-span-4 {
+    grid-column: 1 / -1;
+  }
+
   .monitor-legend {
     gap: 12px;
   }
