@@ -483,11 +483,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         <MonitorTrendCard
           key={panel.key}
           className={
-            panel.key === 'cpu' || panel.key === 'mem'
-              ? hasCores
-                ? 'monitor-bento-col-4'
-                : 'monitor-bento-col-6'
-              : 'monitor-bento-col-4'
+            (panel.key === 'cpu' || panel.key === 'mem') && !hasCores
+              ? 'monitor-bento-col-6'
+              : trendCardGridClass(panel.key)
           }
           title={panel.title}
           unit={panel.unit === 'B/s' ? '↓/↑' : '%'}
@@ -504,7 +502,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       {liveOpen && (
         <div id="monitor-live-panel" className="monitor-live-cards">
           <MonitorTrendCard
-            className="monitor-bento-col-4"
+            className={`monitor-bento-col-${LIVE_BENTO_SPAN}`}
             title="实时网速"
             headExtra={`↓ ${fmtRate(live[live.length - 1]?.rx ?? null)} · ↑ ${fmtRate(live[live.length - 1]?.tx ?? null)} · 60s`}
             option={buildLiveRateOption()}
@@ -512,7 +510,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
             height={150}
           />
           <MonitorTrendCard
-            className="monitor-bento-col-4"
+            className={`monitor-bento-col-${LIVE_BENTO_SPAN}`}
             title="网络连接"
             headExtra="60s · 个"
             option={buildLiveNetOption()}
@@ -520,7 +518,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
             height={150}
           />
           <MonitorTrendCard
-            className="monitor-bento-col-4"
+            className={`monitor-bento-col-${LIVE_BENTO_SPAN}`}
             title="磁盘 IO"
             headExtra="60s · B/s"
             option={buildLiveDiskOption()}

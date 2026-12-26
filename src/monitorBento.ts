@@ -29,5 +29,5 @@ export const PRESSURE_BENTO_SPAN = 4;
  */
 export function trendCardGridClass(key: string): string {
   const span = TREND_BENTO_SPAN[key as TrendCardKey] ?? 4;
-  return `monitor-bento-span-${span}`;
+  return `monitor-bento-col-${span}`;
 }
