@@ -3,8 +3,10 @@ import { Input, List, Modal } from 'antd';
 import { navigate } from '../router';
 
 /**
- * Ctrl+K 命令面板：全局命令列表。
- * ↑↓ 选择 / Enter 执行 / Esc 关闭；antd Modal + Input + List。
+ * Ctrl+K 命令面板：全局命令列表（antd Modal + Input + List）。
+ *
+ * 键盘：↑↓ 选择 / Enter 执行 / Esc 关闭；点击条目同样执行。
+ * props 均为回调：onClose 关闭、onSwitchTab 切换 Tab、onShowReset 打开重置验证器、onLogout 退出登录。
  */
 export default function CommandPalette({
   onClose,

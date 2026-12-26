@@ -1,3 +1,9 @@
+/**
+ * LoginPage —— builtin 模式的本地登录页：TOTP 动态码登录与首次绑定引导。
+ *
+ * 背景光斑 + 居中 28px 圆角卡片；输入 / 按钮胶囊化。二维码用 qrcode 画在 canvas，
+ * 密钥 / 提示只走 antd token，不写自定义颜色字面值；速率限制倒计时与登录逻辑保持不变。
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Form, Input, Layout, Typography, theme } from 'antd';
 import QRCode from 'qrcode';
@@ -8,6 +14,10 @@ import type { ApiError } from '../api';
 // 仅在未登录且后端 auth-mode 为 builtin 时渲染；sso 模式不会走到这里。
 // 首次使用（后端回 code:'totp_setup_required'）就地引导绑定验证器，
 // 二维码用 qrcode 绘制；密钥与提示一律 antd 默认样式（不写自定义配色/字距）。
+/**
+ * 本地登录页；onSuccess 在登录成功后通知 App 进入主界面。
+ * @param props.onSuccess 登录成功回调（必填，无默认）
+ */
 export default function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   const { token } = theme.useToken();
   const [code, setCode] = useState('');
@@ -111,6 +121,7 @@ export default function LoginPage({ onSuccess }: { onSuccess: () => void }) {
                   width: 180,
                   height: 180,
                   padding: 10,
+                  borderRadius: 'var(--admin-radius-tile)',
                   background: token.colorWhite
                 }}
               />

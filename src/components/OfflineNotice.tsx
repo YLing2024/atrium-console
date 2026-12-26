@@ -1,5 +1,8 @@
-// 离线状态页：仅在 fetch 因网络不可达（区别于 HTTP 4xx/5xx）时渲染。
-// 文案克制，样式复用设计系统的既有类（见 components.css 的 .offline-*）与 .btn-primary。
+/**
+ * 离线状态页：仅在 fetch 因网络不可达（区别于 HTTP 4xx/5xx）时渲染。
+ * 背景光斑 + 居中圆角卡片，文案克制；样式见 login.css 的 .offline-* 与 .btn-primary。
+ * 无 props；点击刷新按钮重载当前页面。
+ */
 export default function OfflineNotice() {
   return (
     <div className="offline-wrap">

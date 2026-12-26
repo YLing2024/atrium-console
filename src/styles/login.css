@@ -1,25 +1,114 @@
-/* ============ 登录页 ============ */
-/* 只保留居中布局与间距；底色、Input / Button / 文本的视觉一律交给 antd 默认，
-   不写任何自定义色值 / 圆角 / 字号 / 字距 / 动效，也不覆盖 antd token。 */
-.login-wrap {
+/* ============ 登录 / 离线（auth） ============ */
+/* 背景光斑 + 居中大圆角卡片（28px）；输入 / 按钮胶囊化，只消费 --admin-* 令牌。 */
+.login-wrap,
+.offline-wrap {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+  background: transparent;
+}
+
+.login-wrap::before,
+.offline-wrap::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 8% 6%, var(--admin-blob-mint), transparent 70%),
+    radial-gradient(560px 460px at 94% 4%, var(--admin-blob-lav), transparent 72%),
+    radial-gradient(520px 420px at 10% 96%, var(--admin-blob-peach), transparent 70%);
 }
 
 .login-card {
   width: 100%;
-  max-width: 320px;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 32px 28px;
+  border-radius: 28px;
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow-lg);
 }
 
-/* TOTP 首次绑定：只保留纵向排布，二维码 / 密钥 / 提示的视觉都交给 antd 组件。 */
+.login-card h3 {
+  margin: 0;
+  font-family: var(--admin-font-display);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+}
+
+.login-card .ant-input,
+.login-card .ant-input-affix-wrapper {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: var(--admin-radius-pill);
+}
+
+.login-card .ant-btn {
+  min-height: 44px;
+  border-radius: var(--admin-radius-pill);
+}
+
+.login-card .ant-btn-primary {
+  width: 100%;
+  font-weight: 600;
+}
+
+/* TOTP 首次绑定：纵向排布，二维码 / 密钥 / 提示沿用卡片与令牌。 */
 .totp-setup {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+}
+
+.totp-setup canvas {
+  border-radius: var(--admin-radius-tile);
+}
+
+/* 离线状态页 */
+.offline-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 40px 32px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow-lg);
+  text-align: center;
+}
+
+.offline-mark {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 20px;
+  background: var(--admin-accent);
+  transform: rotate(45deg);
+}
+
+.offline-title {
+  margin: 0 0 8px;
+  font-family: var(--admin-font-display);
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+}
+
+.offline-text {
+  margin: 0 0 22px;
+  color: var(--admin-text-2);
+  font-size: 13px;
+  line-height: 1.6;
 }

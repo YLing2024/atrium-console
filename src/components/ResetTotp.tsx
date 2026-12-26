@@ -1,3 +1,9 @@
+/**
+ * ResetTotp —— 重置 TOTP 验证器的两阶段弹窗（确认 → 绑定新验证码）。
+ *
+ * 流程与接口调用保持不变：reset 生成 pending，confirm 转正；二维码用 canvas 绘制，
+ * 弹窗与按钮沿用 antd / --admin-* 设计令牌。
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Form, Input, Modal, Space, Typography, theme } from 'antd';
 import QRCode from 'qrcode';
@@ -6,6 +12,10 @@ import { totpReset, totpResetConfirm } from '../api';
 // 标准 TOTP 重置流程（两阶段）：
 //  弹窗1 二次确认 → 调 reset 生成 pending → 弹窗2 显示 otpauth URI + 输入新验证码 → confirm 转正。
 //  reset 后不 confirm 的 pending 5 分钟自动过期，不影响当前登录态。
+/**
+ * 重置验证器弹窗；关闭时由父级卸载。
+ * @param props.onClose 关闭 / 完成后的回调（必填，无默认）
+ */
 export default function ResetTotp({ onClose }: { onClose: () => void }) {
   const { token } = theme.useToken();
   const [step, setStep] = useState('confirm'); // 'confirm' → 'uri'
@@ -91,7 +101,7 @@ export default function ResetTotp({ onClose }: { onClose: () => void }) {
                 width: 180,
                 height: 180,
                 border: `1px solid ${token.colorBorder}`,
-                borderRadius: 4,
+                borderRadius: 'var(--admin-radius-tile)',
                 padding: 10,
                 background: token.colorWhite
               }}
@@ -100,7 +110,7 @@ export default function ResetTotp({ onClose }: { onClose: () => void }) {
           <Typography.Text code style={{ wordBreak: 'break-all' }}>
             {uri || '（未获取到 otpauth URI）'}
           </Typography.Text>
-          <Button onClick={copyUri} disabled={loading || !uri} style={{ alignSelf: 'flex-start' }}>
+          <Button shape="round" onClick={copyUri} disabled={loading || !uri} style={{ alignSelf: 'flex-start' }}>
             {copied ? '已复制' : '复制 URI'}
           </Button>
           <Form onFinish={submit}>
@@ -117,10 +127,10 @@ export default function ResetTotp({ onClose }: { onClose: () => void }) {
             {message && <Alert type="success" showIcon message={message} style={{ marginTop: 12 }} />}
             {error && <Alert type="error" showIcon message={error} style={{ marginTop: 12 }} />}
             <Space style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-              <Button onClick={() => onClose()} disabled={loading}>
+              <Button shape="round" onClick={() => onClose()} disabled={loading}>
                 取消
               </Button>
-              <Button type="primary" htmlType="submit" disabled={loading}>
+              <Button type="primary" shape="round" htmlType="submit" disabled={loading}>
                 {loading ? '提交中…' : '提交'}
               </Button>
             </Space>
@@ -133,10 +143,10 @@ export default function ResetTotp({ onClose }: { onClose: () => void }) {
           </Typography.Paragraph>
           {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 12 }} />}
           <Space style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-            <Button onClick={() => onClose()} disabled={loading}>
+            <Button shape="round" onClick={() => onClose()} disabled={loading}>
               取消
             </Button>
-            <Button type="primary" onClick={startReset} disabled={loading}>
+            <Button type="primary" shape="round" onClick={startReset} disabled={loading}>
               {loading ? '重置中…' : '确认重置'}
             </Button>
           </Space>
