@@ -153,3 +153,34 @@
     min-height: 44px;
   }
 }
+
+/* ==========================================================================
+   窄屏固定列降级（≤900px）：表格改用普通横向滚动，不再使用 sticky 固定列，
+   避免固定列盖住前面的标题 / 标签 / 权限内容；桌面端仍保留 fixed 列。
+   ========================================================================== */
+@media (max-width: 900px) {
+  .ant-table-wrapper .ant-table-cell-fix-left,
+  .ant-table-wrapper .ant-table-cell-fix-right {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    box-shadow: none !important;
+  }
+
+  .ant-table-wrapper .ant-table-cell-fix-left-first::after,
+  .ant-table-wrapper .ant-table-cell-fix-right-first::after,
+  .ant-table-wrapper .ant-table-ping-left .ant-table-cell-fix-left-last::after,
+  .ant-table-wrapper .ant-table-ping-right .ant-table-cell-fix-right-first::after {
+    display: none !important;
+  }
+
+  .system-head {
+    gap: 10px;
+  }
+
+  .system-head > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

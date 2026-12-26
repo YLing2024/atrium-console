@@ -66,4 +66,14 @@
   .db-hint {
     display: inline;
   }
+
+  .db-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .db-actions {
+    flex-wrap: wrap;
+  }
 }

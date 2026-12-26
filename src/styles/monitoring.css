@@ -423,11 +423,6 @@
   .monitor-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .monitor-span-8,
-  .monitor-span-4 {
-    grid-column: span 12;
-  }
 }
 
 @media (max-width: 767px) {
@@ -438,6 +433,7 @@
   .monitor-head-actions {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 }
 
@@ -467,4 +463,15 @@
 
 .metrics-detail .monitor-card .ant-card-body {
   min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .metrics-detail .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .metrics-detail .ant-card-extra {
+    margin-inline-start: 0;
+  }
 }

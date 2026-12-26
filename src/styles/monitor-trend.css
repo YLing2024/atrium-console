@@ -23,6 +23,15 @@
   grid-column: span 4;
 }
 
+/* 必须在 monitor-trend.css 内声明：本文件晚于 monitoring.css 导入，
+   若写在 monitoring.css 的媒体查询里会被这里的基础 span 规则覆盖。 */
+@media (max-width: 900px) {
+  .monitor-span-8,
+  .monitor-span-4 {
+    grid-column: 1 / -1;
+  }
+}
+
 .monitor-card .ant-card-extra {
   min-width: 0;
 }
@@ -130,9 +139,10 @@
 
 .monitor-trend-cell-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
   font-size: 12px;
   color: var(--admin-text-2);
 }
@@ -141,6 +151,7 @@
   font-size: 11px;
   color: var(--admin-text-3);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- 压力与负载 ---------- */
