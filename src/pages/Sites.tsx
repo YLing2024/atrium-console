@@ -63,12 +63,12 @@ interface BackupsResult {
   error?: string;
 }
 
-/** 证书剩余天数 → Tag 颜色：>21 绿、7–21 橙、<7 红；未知不上色。 */
-function certTone(days: number | null): string {
+/** 证书剩余天数 → 语义 Tag：>21 成功、7–21 警告、<7 错误；未知不上色。 */
+function certTone(days: number | null): 'success' | 'warning' | 'error' | 'default' {
   if (days == null) return 'default';
-  if (days > 21) return 'green';
-  if (days >= 7) return 'orange';
-  return 'red';
+  if (days > 21) return 'success';
+  if (days >= 7) return 'warning';
+  return 'error';
 }
 
 function dateText(iso: string | null): string {
@@ -272,7 +272,7 @@ export default function Sites({ active = true }: { active?: boolean }) {
       dataIndex: 'autoRenew',
       key: 'autoRenew',
       width: 100,
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? '是' : '否'}</Tag>
+      render: (v: boolean) => <Tag color={v ? 'success' : 'default'}>{v ? '是' : '否'}</Tag>
     }
   ];
 
@@ -313,10 +313,18 @@ export default function Sites({ active = true }: { active?: boolean }) {
     <div className="sites-page">
       <div className="system-head sites-head">
         <div>
-          <h2>站点</h2>
-          <Typography.Text type="secondary">只读</Typography.Text>
+          <h1 className="page-title">站点</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
+            nginx server、证书与备份目录 · 只读
+          </Typography.Text>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={() => void load()} loading={loading}>
+        <Button
+          type="primary"
+          shape="round"
+          icon={<ReloadOutlined />}
+          onClick={() => void load()}
+          loading={loading}
+        >
           刷新
         </Button>
       </div>

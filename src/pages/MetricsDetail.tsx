@@ -9,7 +9,8 @@ import { Button, Card, Empty, Segmented, Space, Statistic, Table, Tag, Typograph
 import { navigate } from '../router';
 import Chart, { type EChartsOption } from '../components/Chart';
 import { getSystemMetrics, request, type HistoryPoint } from '../api';
-import { MONITOR_RANGES, type MonitorRange } from '../monitor';
+import { readAdminToken } from '../designTokens';
+import { MONITOR_RANGES, withAlpha, type MonitorRange } from '../monitor';
 
 interface Anomaly {
   ts: string;
@@ -121,64 +122,90 @@ export default function MetricsDetail({ metric }: { metric: string }) {
       const pad = (n: number) => String(n).padStart(2, '0');
       return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     });
-    const colors = [token.colorPrimary, token.colorSuccess];
+    const colors = [token.colorPrimary, readAdminToken('chart-2', token.colorPrimary)];
     return {
       animation: false,
       grid: { left: 12, right: 16, top: 24, bottom: 32, containLabel: true },
       tooltip: {
         trigger: 'axis',
+        backgroundColor: token.colorBgElevated,
+        borderColor: token.colorBorderSecondary,
+        textStyle: { color: token.colorText, fontSize: 12 },
+        extraCssText: `border-radius: 12px; box-shadow: ${token.boxShadowSecondary};`,
         valueFormatter: (v: unknown) =>
           spec.unit === 'B/s' ? fmtRate(Number(v)) : `${Number(v).toFixed(1)}%`
       },
-      legend: { show: spec.fields.length > 1, top: 0, right: 0, textStyle: { fontSize: 11 } },
+      legend: { show: spec.fields.length > 1, top: 0, right: 0, textStyle: { fontSize: 11, color: token.colorTextSecondary } },
       xAxis: {
         type: 'category',
         data: labels,
         boundaryGap: false,
-        axisLabel: { fontSize: 10, color: token.colorTextTertiary, interval: 'auto' }
+        axisLine: { lineStyle: { color: token.colorTextSecondary } },
+        axisTick: { show: false },
+        axisLabel: { fontSize: 11, color: token.colorTextSecondary, interval: 'auto' }
       },
       yAxis: {
         type: 'value',
         axisLabel: {
-          fontSize: 10,
-          color: token.colorTextTertiary,
+          fontSize: 11,
+          color: token.colorTextSecondary,
           formatter: (v: number) => (spec.unit === 'B/s' ? fmtRate(v) : `${v}%`)
         },
-        splitLine: { lineStyle: { color: token.colorSplit, type: 'dashed' } }
+        splitLine: { lineStyle: { color: token.colorBorderSecondary } }
       },
       dataZoom: [{ type: 'inside' }, { type: 'slider', height: 18, bottom: 4 }],
-      series: spec.fields.map((field, i) => ({
-        name: spec.labels[i],
-        type: 'line' as const,
-        smooth: 0.2,
-        symbol: 'none',
-        lineStyle: { width: 1.6 },
-        areaStyle: { opacity: 0.08 },
-        itemStyle: { color: colors[i] },
-        data: points.map((p) => (typeof p[field] === 'number' ? (p[field] as number) : null))
-      }))
+      series: spec.fields.map((field, i) => {
+        const color = colors[i] ?? token.colorPrimary;
+        return {
+          name: spec.labels[i],
+          type: 'line' as const,
+          smooth: 0.2,
+          symbol: 'none',
+          lineStyle: { width: 2, color },
+          areaStyle: {
+            color: {
+              type: 'linear' as const,
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: withAlpha(color, 0.22) },
+                { offset: 1, color: withAlpha(color, 0) }
+              ]
+            }
+          },
+          itemStyle: { color },
+          data: points.map((p) => (typeof p[field] === 'number' ? (p[field] as number) : null))
+        };
+      })
     };
   }, [points, spec, token]);
 
   return (
     <div className="metrics-detail">
       <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        <Space align="center" size={12} wrap>
-          <Button type="link" onClick={() => navigate('/system')} style={{ paddingLeft: 0 }}>
-            ‹ 系统监控
-          </Button>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {spec.title}
-          </Typography.Title>
-          <Segmented
-            size="small"
-            value={range}
-            onChange={(v) => setRange(v as MonitorRange)}
-            options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
-          />
-        </Space>
+        <div className="system-head metrics-head">
+          <div>
+            <h1 className="page-title">{spec.title}</h1>
+            <Typography.Text type="secondary" className="page-subtitle">
+              最近 {range} · 分位数与历史基线异常点
+            </Typography.Text>
+          </div>
+          <Space align="center" size={12} wrap>
+            <Button type="text" shape="round" className="page-back" onClick={() => navigate('/system')}>
+              ‹ 系统监控
+            </Button>
+            <Segmented
+              size="small"
+              value={range}
+              onChange={(v) => setRange(v as MonitorRange)}
+              options={MONITOR_RANGES.map((r) => ({ label: r.label, value: r.id }))}
+            />
+          </Space>
+        </div>
 
-        <Card title="走势" loading={loading}>
+        <Card className="monitor-card" title="走势" loading={loading}>
           {points.length === 0 && !loading ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无数据" />
           ) : (
@@ -186,7 +213,7 @@ export default function MetricsDetail({ metric }: { metric: string }) {
           )}
         </Card>
 
-        <Card title="统计">
+        <Card className="monitor-card" title="统计">
           {stats ? (
             <Space size={40} wrap>
               <Statistic title="当前" value={spec.unit === 'B/s' ? fmtRate(stats.current) : stats.current.toFixed(1) + '%'} />
@@ -201,6 +228,7 @@ export default function MetricsDetail({ metric }: { metric: string }) {
         </Card>
 
         <Card
+          className="monitor-card"
           title="异常点"
           extra={
             <Typography.Text type="secondary">

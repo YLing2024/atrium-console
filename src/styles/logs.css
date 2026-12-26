@@ -3,8 +3,27 @@
 .logs-page {
   display: flex;
   flex-direction: column;
+  gap: 16px;
   height: 100%;
   min-height: 0;
+}
+
+.logs-head {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  align-items: flex-end;
+}
+
+.logs-head .page-subtitle {
+  margin-top: 4px;
+}
+
+.logs-filter-card.ant-card {
+  flex-shrink: 0;
+}
+
+.logs-filter-card > .ant-card-body {
+  padding: 16px 20px;
 }
 
 .logs-card.ant-card {
@@ -27,7 +46,22 @@
 
 .logs-toolbar {
   flex-shrink: 0;
-  margin-bottom: 12px;
+}
+
+.logs-toolbar > .ant-space-item {
+  max-width: 100%;
+}
+
+.logs-toolbar .ant-select-selector,
+.logs-toolbar .ant-input-affix-wrapper,
+.logs-toolbar .ant-input,
+.logs-toolbar .ant-input-search-button,
+.logs-toolbar .ant-btn {
+  border-radius: var(--admin-radius-pill);
+}
+
+.logs-toolbar .ant-input-search {
+  max-width: 100%;
 }
 
 /* 表格视口：flex 撑满剩余高度，表头 + 表体由 JS 量出的 tableY 切分 */
@@ -62,7 +96,7 @@
 }
 
 .logs-row-clickable:hover > td {
-  background: var(--ant-color-fill-quaternary);
+  background: var(--admin-surface-2);
 }
 
 .log-message-cell {
@@ -87,11 +121,34 @@
   font-size: 12px;
 }
 
+/* 空态 / 加载态：居中柔和，不抢已有内容 */
+.logs-table-wrap .ant-empty {
+  margin: 36px 0;
+}
+
+.logs-table-wrap .ant-empty-description {
+  color: var(--admin-text-3);
+}
+
+.logs-card .logs-loadfoot {
+  color: var(--admin-text-2);
+}
+
 /* ---------- 详情抽屉 ---------- */
+.logs-detail-drawer .ant-drawer-content {
+  border-radius: 24px 0 0 24px;
+}
+
 .logs-detail-drawer .ant-drawer-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 24px;
+}
+
+.logs-detail-fields .ant-descriptions-view {
+  overflow: hidden;
+  border-radius: var(--admin-radius-tile);
 }
 
 .logs-detail-head {
@@ -106,7 +163,7 @@
 }
 
 .logs-detail-value {
-  font-family: var(--ant-font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--admin-font-mono);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -130,10 +187,11 @@
   margin: 0;
   padding: 12px;
   overflow: auto;
-  border: 1px solid var(--ant-color-border-secondary);
-  background: var(--ant-color-fill-quaternary);
-  color: var(--ant-color-text);
-  font-family: var(--ant-font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+  color: var(--admin-text);
+  font-family: var(--admin-font-mono);
   font-size: 12px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -145,4 +203,22 @@
   flex-shrink: 0;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.logs-detail-actions .ant-btn {
+  border-radius: var(--admin-radius-pill);
+}
+
+@media (max-width: 768px) {
+  .logs-page {
+    gap: 12px;
+  }
+
+  .logs-filter-card > .ant-card-body {
+    padding: 14px 16px;
+  }
+
+  .logs-detail-drawer .ant-drawer-content {
+    border-radius: 20px 0 0 20px;
+  }
 }

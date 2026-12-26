@@ -16,12 +16,12 @@
 
 .system-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--admin-line);
+  padding-bottom: 0;
+  border-bottom: 0;
   margin-bottom: 20px;
 }
 
@@ -449,4 +449,22 @@
   .monitor-kpi-value {
     font-size: 28px;
   }
+}
+
+/* ============ 指标下钻页（/metrics/:key） ============ */
+.metrics-detail {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.metrics-head {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.metrics-detail .monitor-card .ant-card-body {
+  min-width: 0;
 }

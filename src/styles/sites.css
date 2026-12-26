@@ -19,11 +19,11 @@
 
 .sites-head {
   margin-bottom: 0;
-  align-items: center;
+  align-items: flex-end;
 }
 
-.sites-head h2 {
-  margin-bottom: 2px;
+.sites-head .page-subtitle {
+  margin-top: 4px;
 }
 
 .sites-card.ant-card {
@@ -37,6 +37,15 @@
 .sites-search {
   max-width: 320px;
   margin-bottom: 12px;
+}
+
+.sites-search .ant-input-affix-wrapper,
+.sites-search .ant-input {
+  border-radius: var(--admin-radius-pill);
+}
+
+.sites-search .ant-input-affix-wrapper {
+  padding-inline-start: 14px;
 }
 
 .sites-summary {

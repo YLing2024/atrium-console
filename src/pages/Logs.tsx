@@ -296,15 +296,16 @@ export default function Logs({ active = true }: { active?: boolean }) {
 
   return (
     <div className="logs-page">
-      <Card
-        className="monitor-card logs-card"
-        title="日志"
-        extra={
-          <Typography.Text type="secondary" className="monitor-num">
-            已加载 {rows.length} 条{hasMore ? ' · 还有更多' : ''}
+      <div className="system-head logs-head">
+        <div>
+          <h1 className="page-title">日志</h1>
+          <Typography.Text type="secondary" className="page-subtitle">
+            按来源、时间与关键字检索 · 点击任意一行查看详情
           </Typography.Text>
-        }
-      >
+        </div>
+      </div>
+
+      <Card className="monitor-card logs-filter-card">
         <Space wrap size={12} className="logs-toolbar">
           <Select
             value={source}
@@ -330,6 +331,7 @@ export default function Logs({ active = true }: { active?: boolean }) {
             enterButton="搜索"
           />
           <Button
+            shape="round"
             onClick={() => {
               setKeyword('');
               setApplied('');
@@ -338,7 +340,17 @@ export default function Logs({ active = true }: { active?: boolean }) {
             重置
           </Button>
         </Space>
+      </Card>
 
+      <Card
+        className="monitor-card logs-card"
+        title="日志"
+        extra={
+          <Typography.Text type="secondary" className="monitor-num">
+            已加载 {rows.length} 条{hasMore ? ' · 还有更多' : ''}
+          </Typography.Text>
+        }
+      >
         <div className="logs-table-wrap" ref={tableViewportRef} onScrollCapture={handleScroll}>
           <Table<LogEntry>
             rowKey={(r, i) => `${r.ts}-${r.source}-${r.name}-${i}`}
