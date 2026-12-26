@@ -364,6 +364,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* CPU KPI 底部补充行：阻塞进程 / 15s 平均（来自系统数据原值） */
+.monitor-cpu-extra {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--admin-text-3);
+}
+
 /* 第 2 行「每核」独立卡片：2 列紧凑小格（约 2×4），核多时内部滚动 */
 .monitor-cores-card.ant-card {
   min-width: 0;

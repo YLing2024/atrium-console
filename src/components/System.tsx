@@ -548,7 +548,11 @@ export default function System({ active }: { active: boolean }) {
           detail={`15s ${pct1(cpu?.usage_15s)} · 60s ${pct1(cpu?.usage_60s)}`}
           spark={sparkCpu}
           tone={cpuTone}
-        />
+        >
+          <div className="monitor-cpu-extra monitor-num">
+            阻塞 {cpu?.blocked == null ? '—' : cpu.blocked} · 15s 平均 {pct1(cpu?.usage_15s)}
+          </div>
+        </KpiCard>
         <KpiCard
           label="内存"
           icon={<DatabaseOutlined />}
