@@ -2,7 +2,7 @@
  * 极简前端路由（原生 History API，零依赖）。
  *
  * 后台是单页应用，路径与内容一一对应：
- * `/system` `/sites` `/logs` `/blog` `/manage` `/terminal` `/tools`
+ * `/system` `/logs` `/blog` `/manage` `/terminal` `/tools`
  * 以及工具子页 `/tools/<tool>`（`bitwarden`、`push`）。`/` 与未知路径都用
  * `replaceState` 归一到 `/system`，不产生多余的历史记录。
  *
@@ -30,7 +30,6 @@ export interface Route {
 /** section（侧栏 Tab id）→ 规范路径。id 保持不变，仅在 URL 上使用更短的别名。 */
 const SECTION_PATHS: Record<string, string> = {
   system: '/system',
-  sites: '/sites',
   blog: '/blog',
   manage: '/manage',
   terminal: '/terminal',
@@ -42,7 +41,6 @@ const SECTION_PATHS: Record<string, string> = {
 /** URL 路径段 → section；`/ssh`、`/sshkeys` 归一为 manage，随后归一到规范路径 `/manage`。 */
 const SEGMENT_SECTIONS: Record<string, string> = {
   system: 'system',
-  sites: 'sites',
   blog: 'blog',
   manage: 'manage',
   ssh: 'manage',

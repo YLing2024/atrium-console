@@ -16,7 +16,6 @@ import {
   DashboardOutlined,
   DownOutlined,
   FileTextOutlined,
-  GlobalOutlined,
   KeyOutlined,
   LogoutOutlined,
   MenuOutlined,
@@ -36,14 +35,12 @@ import Terminal from './Terminal';
 import Tools from './Tools';
 import ToolBitwarden from '../pages/ToolBitwarden';
 import ToolPush from '../pages/ToolPush';
-import Sites from '../pages/Sites';
 
 // 合法 Tab 集合；路径解析只会产出这些 id（旧版 sessionStorage 记忆已由 URL 取代）
-const TABS = ['system', 'sites', 'logs', 'blog', 'manage', 'terminal', 'tools'];
+const TABS = ['system', 'logs', 'blog', 'manage', 'terminal', 'tools'];
 // 标签文字与顺序（导航图标见 TAB_ICONS，顺序必须与 TABS 一致）
 const TAB_LABELS: Record<string, string> = {
   system: '系统',
-  sites: '站点',
   logs: '日志',
   blog: '博客',
   manage: '管理',
@@ -53,7 +50,6 @@ const TAB_LABELS: Record<string, string> = {
 // 图标沿用 @ant-design/icons，不引入额外图标库
 const TAB_ICONS: Record<string, ReactNode> = {
   system: <DashboardOutlined />,
-  sites: <GlobalOutlined />,
   logs: <FileTextOutlined />,
   blog: <ReadOutlined />,
   manage: <ControlOutlined />,
@@ -79,7 +75,7 @@ const { Header, Sider, Content } = Layout;
 
 /**
  * 管理后台外壳组件。
- * 无 props；读取路由与主题偏好，并将 7 个 Tab 面板常驻挂载后按当前路由切换显隐。
+ * 无 props；读取路由与主题偏好，并将 6 个 Tab 面板常驻挂载后按当前路由切换显隐。
  */
 export default function Main() {
   // Tab 完全由地址栏决定：首次读取会把 `/` 与未知路径归一，之后只靠 subscribe 同步。
@@ -246,9 +242,6 @@ export default function Main() {
           {/* 面板常驻挂载，仅切换显隐：避免切 tab 时浏览状态/内容丢失 */}
           <div className="pane" hidden={tab !== 'system'}>
             <System active={tab === 'system'} />
-          </div>
-          <div className="pane" hidden={tab !== 'sites'}>
-            <Sites active={tab === 'sites'} />
           </div>
           <div className="pane" hidden={tab !== 'logs'}>
             <Logs active={tab === 'logs'} />

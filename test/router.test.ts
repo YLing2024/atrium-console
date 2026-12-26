@@ -11,7 +11,6 @@ test('parseRoute：根路径与未知路径返回 null（交由调用方重定�
 
 test('parseRoute：各 Tab 路径映射到既有 section id', () => {
   assert.deepEqual(parseRoute('/system'), { section: 'system' });
-  assert.deepEqual(parseRoute('/sites'), { section: 'sites' });
   assert.deepEqual(parseRoute('/blog'), { section: 'blog' });
   assert.deepEqual(parseRoute('/manage'), { section: 'manage' });
   assert.deepEqual(parseRoute('/terminal'), { section: 'terminal' });
@@ -39,9 +38,14 @@ test('parseRoute：已移除的数据库路径 /db 与 /database 视为未知路
   assert.equal(routePath('db'), '/system');
 });
 
+test('parseRoute：已移除的站点路径 /sites 视为未知路由（由 readRoute 归一到系统页）', () => {
+  assert.equal(parseRoute('/sites'), null);
+  assert.equal(parseRoute('/sites/extra'), null);
+  assert.equal(routePath('sites'), '/system');
+});
+
 test('routePath：section 走规范路径，未知 section 回落系统页', () => {
   assert.equal(routePath('manage'), '/manage');
-  assert.equal(routePath('sites'), '/sites');
   assert.equal(routePath('tools'), '/tools');
   assert.equal(routePath('tools', 'bitwarden'), '/tools/bitwarden');
   assert.equal(routePath('tools', 'push'), '/tools/push');
