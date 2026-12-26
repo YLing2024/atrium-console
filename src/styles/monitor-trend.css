@@ -13,11 +13,6 @@
   min-width: 0;
 }
 
-.monitor-bento-span-6 {
-  grid-column: span 6;
-  min-width: 0;
-}
-
 .monitor-bento-span-4 {
   grid-column: span 4;
   min-width: 0;
@@ -25,6 +20,14 @@
 
 .monitor-pressure-slot {
   min-width: 0;
+}
+
+/* 桌面：压力卡固定占右侧 4 列并跨两行（行 1：CPU+内存+压力；行 2：磁盘+网络+压力续行） */
+@media (min-width: 1201px) {
+  .monitor-dashboard .monitor-pressure-slot {
+    grid-column: 9 / span 4;
+    grid-row: 2 / span 2;
+  }
 }
 
 .monitor-chart-toolbar {
@@ -317,23 +320,102 @@
   background: var(--admin-surface-2);
 }
 
+/* 压力卡内部压缩间距，使其高度尽量接近右侧两行趋势卡之和 */
+.monitor-pressure-slot .monitor-card > .ant-card-head {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.monitor-pressure-slot .monitor-card > .ant-card-body {
+  padding: 12px 16px;
+}
+
+.monitor-pressure-slot .monitor-psi {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.monitor-pressure-slot .monitor-psi-head {
+  margin-bottom: 3px;
+}
+
+.monitor-pressure-slot .monitor-stall {
+  margin-top: 8px;
+  padding: 6px 10px;
+}
+
+.monitor-pressure-slot .monitor-load {
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.monitor-pressure-slot .monitor-load-grid {
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.monitor-pressure-slot .monitor-load-cell {
+  padding: 6px 8px;
+}
+
+.monitor-pressure-slot .monitor-load-value {
+  font-size: 15px;
+}
+
+.monitor-pressure-slot .monitor-load-note {
+  margin-top: 6px;
+}
+
+.monitor-pressure-slot .monitor-vitals {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.monitor-pressure-slot .monitor-vital {
+  padding: 6px 8px;
+}
+
+.monitor-pressure-slot .monitor-vital-label {
+  font-size: 11.5px;
+}
+
+.monitor-pressure-slot .monitor-vital-value {
+  font-size: 13px;
+}
+
+.monitor-pressure-slot .monitor-temperature-list {
+  margin-top: 6px;
+  gap: 6px;
+}
+
+.monitor-pressure-slot .monitor-temperature-item {
+  padding: 3px 8px;
+}
+
 /* ---------- 响应式（趋势 / 压力） ---------- */
 @media (max-width: 1200px) {
-  .monitor-dashboard .monitor-bento-span-6 {
-    grid-column: 1 / -1;
+  .monitor-dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .monitor-dashboard .monitor-bento-span-4 {
-    grid-column: span 6;
+  .monitor-dashboard .monitor-bento-span-4,
+  .monitor-dashboard .monitor-bento-span-6 {
+    grid-column: auto;
   }
 
   .monitor-dashboard .monitor-pressure-slot {
     grid-column: 1 / -1;
+    grid-row: auto;
   }
 }
 
 @media (max-width: 767px) {
-  .monitor-dashboard .monitor-bento-span-4 {
+  .monitor-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .monitor-dashboard .monitor-bento-span-4,
+  .monitor-dashboard .monitor-bento-span-6 {
     grid-column: 1 / -1;
   }
 

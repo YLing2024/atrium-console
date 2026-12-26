@@ -477,7 +477,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
           unit={panel.unit === 'B/s' ? '↓/↑' : '%'}
           option={buildOption(panel)}
           group={GROUP}
-          height={140}
+          height={165}
           loading={loading}
           onTitleClick={() => navigate(`/metrics/${panel.key}`)}
         />

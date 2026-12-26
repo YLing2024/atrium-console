@@ -7,15 +7,19 @@ import {
   trendCardGridClass
 } from '../src/monitorBento.ts';
 
-test('Bento 栅格：CPU + 内存 = 12 列，磁盘 + 网络 + 压力 = 12 列', () => {
-  assert.equal(TREND_BENTO_SPAN.cpu + TREND_BENTO_SPAN.mem, 12);
+test('Bento 栅格：CPU + 内存 + 压力 = 12 列，磁盘 + 网络 + 压力 = 12 列', () => {
+  assert.equal(TREND_BENTO_SPAN.cpu + TREND_BENTO_SPAN.mem + PRESSURE_BENTO_SPAN, 12);
   assert.equal(TREND_BENTO_SPAN.disk + TREND_BENTO_SPAN.net + PRESSURE_BENTO_SPAN, 12);
+  assert.equal(TREND_BENTO_SPAN.cpu, 4);
+  assert.equal(TREND_BENTO_SPAN.mem, 4);
+  assert.equal(TREND_BENTO_SPAN.disk, 4);
+  assert.equal(TREND_BENTO_SPAN.net, 4);
   assert.equal(LIVE_BENTO_SPAN, 4);
 });
 
 test('trendCardGridClass：按指标映射跨列类，未知 key 回退 4 列', () => {
-  assert.equal(trendCardGridClass('cpu'), 'monitor-bento-span-6');
-  assert.equal(trendCardGridClass('mem'), 'monitor-bento-span-6');
+  assert.equal(trendCardGridClass('cpu'), 'monitor-bento-span-4');
+  assert.equal(trendCardGridClass('mem'), 'monitor-bento-span-4');
   assert.equal(trendCardGridClass('disk'), 'monitor-bento-span-4');
   assert.equal(trendCardGridClass('net'), 'monitor-bento-span-4');
   assert.equal(trendCardGridClass('unknown'), 'monitor-bento-span-4');
