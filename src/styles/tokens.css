@@ -1,9 +1,122 @@
 /* ==========================================================================
-   设计令牌：已全部交由 antd 默认 token（无自定义调色板、无自定义映射）。
-   —— 颜色请在组件里用 antd 组件 / token（theme.useToken()）或 cssVar 模式下的
-      --ant-* CSS 变量（如 --ant-color-text、--ant-color-bg-container、--ant-color-primary）。
-   —— 本文件有意保持为空：此前那套「暖纸白 / 墨黑 / 琥珀」自建调色板已移除，
-      深浅两套颜色由 antd 的 default / dark 算法生成，不再在此重复定义。
-   —— 与公开「应用中心」共用的少量纯 CSS 规则在 src/styles/{base,apps,monitoring}.css
-      里对 --ant-* 变量加了系统色兜底，供无 antd 上下文的公开页使用。
+   设计令牌（唯一真源）—— FlClash 风格改版：暖调大圆角 / 柔和光斑。
+   —— 浅色为默认（:root）；深色覆盖 html[data-theme='dark'] 以及系统暗色且
+      未手动选择亮色时（html:not([data-theme='light'])）。
+   —— 新颜色的字面值只允许出现在本文件与 src/antdTheme.ts；其它文件一律
+      var(--admin-*) / var(--ant-*)。
+   —— 圆角 / 间距 / 字体 / 动效同样只从这里取；旧调色板仍由
+      scripts/check-tokens.mjs 拦截。
    ========================================================================== */
+
+:root {
+  --admin-bg: #F3F5F9;
+  --admin-blob-mint: rgba(208, 240, 230, 0.9);
+  --admin-blob-lav: rgba(228, 219, 252, 0.8);
+  --admin-blob-peach: rgba(252, 228, 208, 0.8);
+  --admin-surface: #FFFFFF;
+  --admin-surface-2: #F1F3F8;
+  --admin-surface-3: #E8EBF2;
+  --admin-text: #1B1F26;
+  --admin-text-2: #6A7381;
+  --admin-text-3: #9AA2AE;
+  --admin-line: #E8ECF2;
+  --admin-accent: #F26B1D;
+  --admin-accent-hover: #E45F13;
+  --admin-accent-active: #C2410C;
+  --admin-accent-strong: #C2410C;
+  --admin-accent-soft: #FFF0E4;
+  --admin-on-accent: #2A1404;
+  --admin-success: #16A34A;
+  --admin-success-soft: #E6F6EC;
+  --admin-warning: #C2740B;
+  --admin-warning-soft: #FEF3D8;
+  --admin-error: #DC2626;
+  --admin-error-soft: #FDECEC;
+  --admin-chart-2: #2BB6A8;
+  --admin-mask: rgba(20, 30, 46, 0.28);
+  --admin-shadow: 0 10px 30px rgba(20, 30, 46, 0.06), 0 1px 2px rgba(20, 30, 46, 0.04);
+  --admin-shadow-lg: 0 18px 46px rgba(20, 30, 46, 0.12);
+
+  --admin-radius-card: 22px;
+  --admin-radius-tile: 16px;
+  --admin-radius-control: 12px;
+  --admin-radius-pill: 999px;
+
+  --admin-gap-card: 16px;
+  --admin-gap-section: 24px;
+  --admin-content-padding: 24px 30px 32px;
+  --admin-card-padding: 20px;
+
+  --admin-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --admin-font-display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --admin-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --admin-dur-fast: 150ms;
+  --admin-dur: 180ms;
+  --admin-ease: ease;
+}
+
+html[data-theme='dark'] {
+  --admin-bg: #14161A;
+  --admin-blob-mint: rgba(40, 120, 110, 0.22);
+  --admin-blob-lav: rgba(86, 70, 160, 0.26);
+  --admin-blob-peach: rgba(140, 80, 40, 0.20);
+  --admin-surface: #22242A;
+  --admin-surface-2: #2B2E36;
+  --admin-surface-3: #353945;
+  --admin-text: #F2F4F8;
+  --admin-text-2: #A7AEBC;
+  --admin-text-3: #7A8290;
+  --admin-line: rgba(255, 255, 255, 0.08);
+  --admin-accent: #4C8DFF;
+  --admin-accent-hover: #6A9EFF;
+  --admin-accent-active: #79A7FF;
+  --admin-accent-strong: #79A7FF;
+  --admin-accent-soft: rgba(76, 141, 255, 0.16);
+  --admin-on-accent: #FFFFFF;
+  --admin-success: #34D399;
+  --admin-success-soft: rgba(52, 211, 153, 0.14);
+  --admin-warning: #FBBF24;
+  --admin-warning-soft: rgba(251, 191, 36, 0.14);
+  --admin-error: #F87171;
+  --admin-error-soft: rgba(248, 113, 113, 0.14);
+  --admin-chart-2: #37C2B4;
+  --admin-mask: rgba(0, 0, 0, 0.5);
+  --admin-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  --admin-shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* 系统暗色且未手动指定主题时跟随暗色；显式亮色（data-theme='light'）不会被命中。 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    --admin-bg: #14161A;
+    --admin-blob-mint: rgba(40, 120, 110, 0.22);
+    --admin-blob-lav: rgba(86, 70, 160, 0.26);
+    --admin-blob-peach: rgba(140, 80, 40, 0.20);
+    --admin-surface: #22242A;
+    --admin-surface-2: #2B2E36;
+    --admin-surface-3: #353945;
+    --admin-text: #F2F4F8;
+    --admin-text-2: #A7AEBC;
+    --admin-text-3: #7A8290;
+    --admin-line: rgba(255, 255, 255, 0.08);
+    --admin-accent: #4C8DFF;
+    --admin-accent-hover: #6A9EFF;
+    --admin-accent-active: #79A7FF;
+    --admin-accent-strong: #79A7FF;
+    --admin-accent-soft: rgba(76, 141, 255, 0.16);
+    --admin-on-accent: #FFFFFF;
+    --admin-success: #34D399;
+    --admin-success-soft: rgba(52, 211, 153, 0.14);
+    --admin-warning: #FBBF24;
+    --admin-warning-soft: rgba(251, 191, 36, 0.14);
+    --admin-error: #F87171;
+    --admin-error-soft: rgba(248, 113, 113, 0.14);
+    --admin-chart-2: #37C2B4;
+    --admin-mask: rgba(0, 0, 0, 0.5);
+    --admin-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    --admin-shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.55);
+  }
+}

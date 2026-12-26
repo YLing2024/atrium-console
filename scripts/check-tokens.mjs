@@ -10,11 +10,19 @@
 //
 // 扫描范围：实际交付的前端产物来源（src/ 与 public/ 下的源码、以及两个 HTML 入口）。
 // 不含 node_modules / e2e / 历史文档。
+// 2026-12-26 FlClash 改版：新令牌 tokens.css 与 antdTheme.ts 是三处语义色字面值
+// （#DC2626 / #F87171 / #FBBF24）的唯一合法出处，仅这两个文件豁免旧色值扫描；
+// 旧令牌引用与其它文件的旧色值禁令保持不变。
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const NEW_PALETTE_SOURCES = new Set([
+  join(ROOT, 'src/styles/tokens.css'),
+  join(ROOT, 'src/antdTheme.ts')
+]);
+const SHARED_SEMANTIC_HEX = new Set(['#dc2626', '#f87171', '#fbbf24']);
 
 // 旧令牌名（含历史别名）。匹配 var(--name)，且 name 后不能再接 [\w-]，
 // 以免误伤 --ant-color-* 之类的 antd 变量。
@@ -52,16 +60,17 @@ function collect(dir, out) {
 function findMatches(file) {
   const text = readFileSync(file, 'utf8');
   const hits = [];
-  const push = (label, re) => {
+  const push = (label, re, allowSharedSemantic = false) => {
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
+      if (allowSharedSemantic && SHARED_SEMANTIC_HEX.has(m[0].toLowerCase())) continue;
       const line = text.slice(0, m.index).split('\n').length;
       hits.push(`${relative(ROOT, file)}:${line}  ${label} ${m[0]}`);
     }
   };
   push('旧令牌引用', LEGACY_VARS);
-  push('旧调色板色值', LEGACY_HEX);
+  push('旧调色板色值', LEGACY_HEX, NEW_PALETTE_SOURCES.has(file));
   push('旧调色板色值', LEGACY_RGBA);
   return hits;
 }
@@ -73,7 +82,7 @@ function main() {
 
   const problems = files.flatMap(findMatches);
   if (problems.length) {
-    console.error('发现旧调色板残留（应全部替换为 antd 默认）：');
+    console.error('发现旧调色板残留（应全部替换为 --admin-* / antd token）：');
     for (const p of problems) console.error('  ' + p);
     console.error(`\n共 ${problems.length} 处，旧调色板校验失败。`);
     process.exit(1);
