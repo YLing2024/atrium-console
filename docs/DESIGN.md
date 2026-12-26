@@ -8,7 +8,7 @@
 
 - **柔和的大圆角卡片**：卡片 22px 圆角、无硬边框、轻投影，卡片间距 16px、大区块间距 24px。
 - **通透背景**：浅色为灰白底 + 左上薄荷绿 / 右上淡紫 / 左下蜜桃色静态光斑；深色为深灰底 + 低透明度蓝绿 / 靛紫 / 暖橙光晕。光斑只做静态层，不做动画。
-- **图标导航**：侧栏 228px 透明融合，7 个入口保留原顺序与路由 id（`/ssh`、`/sshkeys` 归一为 `manage`）；激活项用强调色淡底胶囊，不再整条蓝底。
+- **图标导航**：侧栏 228px 透明融合，6 个入口保留原顺序与路由 id（`/ssh`、`/sshkeys` 归一为 `manage`）；激活项用强调色淡底胶囊，不再整条蓝底。
 - **胶囊控件**：分段选择器、开关、标签、分页、搜索框圆角全；按钮与输入框 12px 圆角；登录 / 离线 / 工具子页 / 终端标签条与返回按钮用胶囊。
 - **页面骨架**：各页面统一 `.system-head` + `h1.page-title`（30px / 650）+ `.page-subtitle`（13px 次级）+ 右侧操作；内容用 `.monitor-card` 圆角卡片（22px）分组，列表 / 表格窄屏只在容器内部横滑。
 - **大标题 + 大数字**：页面标题 30px / 650，KPI 数字 32px / 700、紧字距，数字统一 `tabular-nums`。
@@ -90,7 +90,7 @@
 6. `themes.css`（antd 组件全局基调）
 7. `login.css`（登录 / 离线：背景光斑 + 28px 圆角卡片 + 胶囊控件）、`browse.css`
 8. `monitoring.css`（监控页头 / KPI / 锚点）→ `monitor-trend.css`（趋势 / 压力）→ `monitor-tables.css`（表格卡 / 系统信息）
-9. `sites.css` / `logs.css` / `blog.css` / `admin.css` / `tools.css` 页面细节与 `responsive.css`（最后加载收口移动端）
+9. `logs.css` / `blog.css` / `admin.css` / `tools.css` 页面细节与 `responsive.css`（最后加载收口移动端）
 
 ## 5. 可访问性与测试
 
