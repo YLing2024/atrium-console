@@ -231,7 +231,6 @@ const TABS = [
   { id: 'sites', path: '/sites', label: '站点', selector: '.sites-page', text: ['站点', '证书', '备份'] },
   { id: 'blog', path: '/blog', label: '博客', text: ['博客管理'] },
   { id: 'manage', path: '/manage', label: '管理', text: ['设备管理'] },
-  { id: 'sshkeys', path: '/ssh', label: 'SSH 公钥', text: ['SSH 公钥'] },
   { id: 'terminal', path: '/terminal', label: '终端', selector: '.term-gate' },
   { id: 'tools', path: '/tools', label: '工具', selector: '.tool-nav-item' },
   { id: 'tool-bitwarden', path: '/tools/bitwarden', label: 'Bitwarden 解锁', selector: '.tool-page' }

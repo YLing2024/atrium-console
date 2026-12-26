@@ -14,7 +14,6 @@ test('parseRoute：各 Tab 路径映射到既有 section id', () => {
   assert.deepEqual(parseRoute('/sites'), { section: 'sites' });
   assert.deepEqual(parseRoute('/blog'), { section: 'blog' });
   assert.deepEqual(parseRoute('/manage'), { section: 'manage' });
-  assert.deepEqual(parseRoute('/ssh'), { section: 'sshkeys' });
   assert.deepEqual(parseRoute('/terminal'), { section: 'terminal' });
   assert.deepEqual(parseRoute('/tools'), { section: 'tools' });
 });
@@ -27,8 +26,9 @@ test('parseRoute：/tools/bitwarden 与 /tools/push 解析为工具子页', () =
   assert.equal(parseRoute('/tools/mail'), null);
 });
 
-test('parseRoute：历史别名 /sshkeys 仍可解析', () => {
-  assert.deepEqual(parseRoute('/sshkeys'), { section: 'sshkeys' });
+test('parseRoute：/ssh 与历史别名 /sshkeys 归一为 manage', () => {
+  assert.deepEqual(parseRoute('/ssh'), { section: 'manage' });
+  assert.deepEqual(parseRoute('/sshkeys'), { section: 'manage' });
 });
 
 test('parseRoute：已移除的数据库路径 /db 与 /database 视为未知路由（由 readRoute 归一到系统页）', () => {
@@ -40,7 +40,7 @@ test('parseRoute：已移除的数据库路径 /db 与 /database 视为未知路
 });
 
 test('routePath：section 走规范路径，未知 section 回落系统页', () => {
-  assert.equal(routePath('sshkeys'), '/ssh');
+  assert.equal(routePath('manage'), '/manage');
   assert.equal(routePath('sites'), '/sites');
   assert.equal(routePath('tools'), '/tools');
   assert.equal(routePath('tools', 'bitwarden'), '/tools/bitwarden');

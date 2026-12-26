@@ -32,7 +32,6 @@ import BlogAdmin from './BlogAdmin';
 import ResetTotp from './ResetTotp';
 import CommandPalette from './CommandPalette';
 import Manage from './Manage';
-import SshKeys from './SshKeys';
 import Terminal from './Terminal';
 import Tools from './Tools';
 import ToolBitwarden from '../pages/ToolBitwarden';
@@ -40,7 +39,7 @@ import ToolPush from '../pages/ToolPush';
 import Sites from '../pages/Sites';
 
 // 合法 Tab 集合；路径解析只会产出这些 id（旧版 sessionStorage 记忆已由 URL 取代）
-const TABS = ['system', 'sites', 'logs', 'blog', 'manage', 'sshkeys', 'terminal', 'tools'];
+const TABS = ['system', 'sites', 'logs', 'blog', 'manage', 'terminal', 'tools'];
 // 标签文字与顺序（导航图标见 TAB_ICONS，顺序必须与 TABS 一致）
 const TAB_LABELS: Record<string, string> = {
   system: '系统',
@@ -48,7 +47,6 @@ const TAB_LABELS: Record<string, string> = {
   logs: '日志',
   blog: '博客',
   manage: '管理',
-  sshkeys: 'SSH 公钥',
   terminal: '终端',
   tools: '工具'
 };
@@ -59,7 +57,6 @@ const TAB_ICONS: Record<string, ReactNode> = {
   logs: <FileTextOutlined />,
   blog: <ReadOutlined />,
   manage: <ControlOutlined />,
-  sshkeys: <KeyOutlined />,
   terminal: <CodeOutlined />,
   tools: <AppstoreOutlined />
 };
@@ -82,7 +79,7 @@ const { Header, Sider, Content } = Layout;
 
 /**
  * 管理后台外壳组件。
- * 无 props；读取路由与主题偏好，并将 8 个 Tab 面板常驻挂载后按当前路由切换显隐。
+ * 无 props；读取路由与主题偏好，并将 7 个 Tab 面板常驻挂载后按当前路由切换显隐。
  */
 export default function Main() {
   // Tab 完全由地址栏决定：首次读取会把 `/` 与未知路径归一，之后只靠 subscribe 同步。
@@ -264,9 +261,6 @@ export default function Main() {
           </div>
           <div className="pane" hidden={tab !== 'manage'}>
             <Manage />
-          </div>
-          <div className="pane" hidden={tab !== 'sshkeys'}>
-            <SshKeys />
           </div>
           <div className="pane pane--term" hidden={tab !== 'terminal'}>
             <Terminal active={tab === 'terminal'} />

@@ -1,8 +1,8 @@
 /**
- * Manage —— 「管理」Tab 面板：已登录设备会话管理与接口令牌管理。
+ * Manage —— 「管理」Tab 面板：设备会话、接口令牌与 SSH 公钥三个并列区块。
  *
- * 设备区与令牌区各用独立圆角卡片承载表格；重命名、删除、生成 / 编辑 / 吊销令牌的
- * 弹窗与二次确认逻辑保持原样，所有操作直接调用 src/api.ts 后刷新本地列表。
+ * 三个区块各有标题与锚点；设备 / 令牌表格使用圆角卡片，SSH 公钥区块由内部子组件
+ * ManageSshKeys 渲染。既有重命名、删除、令牌操作与公钥操作逻辑保持原样。
  * 无 props；面板由 Main 常驻挂载。
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -33,6 +33,7 @@ import {
   logout
 } from '../api';
 import type { ApiToken, SessionInfo, UpdateApiTokenInput } from '../api';
+import ManageSshKeys from './ManageSshKeys';
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -65,8 +66,8 @@ function relativeTime(ms: number | null | undefined): string {
 }
 
 /**
- * 设备管理与接口令牌面板。
- * 无 props；无对外事件，所有操作结果在组件内展示并重新拉取列表。
+ * 管理面板：设备管理 / 接口令牌 / SSH 公钥三个区块。
+ * 无 props；无对外事件，所有操作结果在对应区块内展示并重新拉取列表。
  */
 export default function Manage() {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
@@ -464,34 +465,45 @@ export default function Manage() {
     <div className="system manage-page">
       <div className="system-head manage-head">
         <div>
-          <h1 className="page-title">设备管理</h1>
+          <h1 className="page-title">管理</h1>
           <Typography.Text type="secondary" className="page-subtitle">
-            查看并管理已登录设备与会话凭证
+            登录设备会话、接口令牌与 SSH 公钥
           </Typography.Text>
         </div>
-        <Button shape="round" onClick={load} loading={loading}>
-          {loading ? '刷新中…' : '刷新'}
-        </Button>
       </div>
 
-      <Typography.Paragraph type="secondary" className="manage-desc">
-        删除设备会撤销其登录凭证，该设备必须重新认证才能进入管理后台。
-      </Typography.Paragraph>
+      <nav className="monitor-anchors manage-anchors" aria-label="管理分区">
+        <a href="#manage-devices">设备</a>
+        <a href="#manage-tokens">接口令牌</a>
+        <a href="#manage-sshkeys">SSH 公钥</a>
+      </nav>
 
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+      <section id="manage-devices" className="manage-section">
+        <div className="system-head manage-section-head">
+          <h2 className="section-title">设备管理</h2>
+          <Button shape="round" onClick={load} loading={loading}>
+            {loading ? '刷新中…' : '刷新'}
+          </Button>
+        </div>
 
-      <Card className="monitor-card manage-card">
-        <Table<SessionInfo>
-          sticky
-          rowKey="id"
-          columns={sessionColumns}
-          dataSource={sessions}
-          loading={loading}
-          pagination={false}
-          locale={{ emptyText: loading ? '加载中…' : '暂无已登录设备' }}
-          scroll={{ x: 'max-content' }}
-        />
-      </Card>
+        <Typography.Paragraph type="secondary" className="manage-desc">
+          删除设备会撤销其登录凭证，该设备必须重新认证才能进入管理后台。
+        </Typography.Paragraph>
+
+        {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+
+        <Card className="monitor-card manage-card">
+          <Table<SessionInfo>
+            sticky
+            rowKey="id"
+            columns={sessionColumns}
+            dataSource={sessions}
+            loading={loading}
+            pagination={false}
+            locale={{ emptyText: loading ? '加载中…' : '暂无已登录设备' }}
+            scroll={{ x: 'max-content' }}
+          />
+        </Card>
 
       <Modal
         title="删除设备"
@@ -517,8 +529,10 @@ export default function Manage() {
           </Space>
         )}
       </Modal>
+      </section>
 
-      {/* ============ 接口令牌区块（与设备管理视觉隔离，独立表格） ============ */}
+      {/* ============ 接口令牌区块 ============ */}
+      <section id="manage-tokens" className="manage-section">
       <div className="system-head manage-section-head">
         <h2 className="section-title">接口令牌</h2>
         <Button shape="round" onClick={openCreate} disabled={creating}>
@@ -704,6 +718,11 @@ export default function Manage() {
           </Typography.Paragraph>
         )}
       </Modal>
+      </section>
+
+      <section id="manage-sshkeys" className="manage-section">
+        <ManageSshKeys />
+      </section>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 /**
- * 「SSH 公钥」Tab：管理允许登录服务器的公钥白名单。
+ * ManageSshKeys —— 「管理」页第三个区块：管理允许登录服务器的公钥白名单。
  *
- * 数据以服务端 `ssh_key` 表为唯一事实源，sshd 通过 AuthorizedKeysCommand 实时查询，
- * 因此停用 / 删除在下一次连接时立即生效，已建立的连接不受影响。
+ * 由 Manage 在 #manage-sshkeys 区块内渲染；数据以服务端 `ssh_key` 表为唯一事实源，
+ * sshd 通过 AuthorizedKeysCommand 实时查询，因此停用 / 删除在下一次连接时立即生效，
+ * 已建立的连接不受影响。
  *
- * props：无（面板由 `Main` 常驻挂载，只负责本 Tab 的数据与弹窗）。
  * 事件：新增 / 改标题 / 停用 / 删除均直接调用 `src/api.ts` 的接口，成功后重新拉取列表。
  * 注意：公钥只接受 `type base64 [comment]` 单行纯公钥，服务端会再次校验并拒绝前置选项。
  */
@@ -20,10 +20,10 @@ const TITLE_MAX = 100;
 const KEY_LINE_MAX = 8192;
 
 /**
- * SSH 公钥管理面板。
+ * 管理页的 SSH 公钥区块（由 Manage 嵌入，不作为独立 Tab 挂载）。
  * 无 props；无对外事件，新增 / 改标题 / 停用 / 删除直接走 src/api.ts 并重新拉取列表。
  */
-export default function SshKeys() {
+export default function ManageSshKeys() {
   const [keys, setKeys] = useState<SshKey[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -280,42 +280,40 @@ export default function SshKeys() {
 
   return (
     <>
-      <div className="ssh-keys">
-        <div className="system-head ssh-head">
-          <div>
-            <h1 className="page-title">SSH 公钥</h1>
-            <Typography.Text type="secondary" className="page-subtitle">
-              用于登录服务器的公钥。停用或删除后，下一次连接立即失效；已建立的连接不受影响。
-            </Typography.Text>
-          </div>
-          <Button type="primary" shape="round" icon={<PlusOutlined />} onClick={openCreate}>
-            添加公钥
-          </Button>
+      <div className="system-head manage-section-head">
+        <div>
+          <h2 className="section-title">SSH 公钥</h2>
+          <Typography.Text type="secondary" className="page-subtitle">
+            用于登录服务器的公钥。停用或删除后，下一次连接立即失效；已建立的连接不受影响。
+          </Typography.Text>
         </div>
-
-        {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
-
-        <Card
-          className="monitor-card ssh-keys-card"
-          title="公钥列表"
-          extra={
-            <Typography.Text type="secondary" className="monitor-num">
-              共 {keys.length} 条
-            </Typography.Text>
-          }
-        >
-          <Table<SshKey>
-            rowKey="id"
-            size="middle"
-            loading={loading}
-            columns={columns}
-            dataSource={keys}
-            pagination={false}
-            scroll={{ x: 870 }}
-            locale={{ emptyText: emptyState }}
-          />
-        </Card>
+        <Button type="primary" shape="round" icon={<PlusOutlined />} onClick={openCreate}>
+          添加公钥
+        </Button>
       </div>
+
+      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+
+      <Card
+        className="monitor-card ssh-keys-card"
+        title="公钥列表"
+        extra={
+          <Typography.Text type="secondary" className="monitor-num">
+            共 {keys.length} 条
+          </Typography.Text>
+        }
+      >
+        <Table<SshKey>
+          rowKey="id"
+          size="middle"
+          loading={loading}
+          columns={columns}
+          dataSource={keys}
+          pagination={false}
+          scroll={{ x: 870 }}
+          locale={{ emptyText: emptyState }}
+        />
+      </Card>
 
       <Modal
         title="添加公钥"
