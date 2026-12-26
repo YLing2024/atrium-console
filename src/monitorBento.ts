@@ -6,6 +6,9 @@
  */
 export type TrendCardKey = 'cpu' | 'mem' | 'disk' | 'net';
 
+/** 第 1 行 4 张 KPI 各占 3 列。 */
+export const KPI_BENTO_SPAN = 3;
+
 /** 历史趋势四卡各占 4 列：第一行 CPU + 内存 + 压力（4+4+4），第二行磁盘 + 网络（4+4，压力跨两行）。 */
 export const TREND_BENTO_SPAN: Record<TrendCardKey, 4> = {
   cpu: 4,

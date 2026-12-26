@@ -8,7 +8,8 @@
  * - 概况（操作系统 / 公网 IP / 磁盘 inode / 端口 / 失败单元）走 `/api/admin/system/info`，每 60s；
  * - 趋势走 `/api/admin/system/metrics`，按 1h / 6h / 24h / 7d 切换。
  *
- * 首屏只保留 4 张 KPI（CPU 含每核紧凑区 / 内存含 Swap 小字 / 磁盘 / 网速）、健康摘要、历史趋势与压力卡；
+ * 第 1 行 4 张等高 KPI（CPU / 内存含 Swap 小字 / 磁盘 / 网速）+ 健康摘要；第 2 行每核 + CPU/内存趋势；
+ * 第 3 行磁盘/网络趋势 + 压力卡；实时三小图可切换为第 4 行；
  * 实时小图默认折叠在趋势卡「实时」按钮里；磁盘 / 进程 / 服务 / 容器 / 端口 / 系统信息统一
  * 收进默认收起的「排障详情」，展开后用胶囊分段一次只看一个表。点击 CPU / 内存 KPI 会自动
  * 展开并切到进程页签，按 cpu / mem_mb 降序（保留原联动语义）。
@@ -42,7 +43,6 @@ import {
   type MonitorRange
 } from '../monitor';
 import { KpiCard } from './MonitorKpi';
-import MonitorCores from './MonitorCores';
 import MonitorHealth from './MonitorHealth';
 import MonitorTrendGrid from './MonitorTrendGrid';
 import type { LiveTrendSample } from './MonitorTrendGrid';
@@ -541,7 +541,6 @@ export default function System({ active }: { active: boolean }) {
 
       <div className="monitor-kpis monitor-bento-kpis">
         <KpiCard
-          className="monitor-kpi--cpu"
           label="CPU"
           icon={<ThunderboltOutlined />}
           onClick={() => showProcesses('cpu')}
@@ -549,11 +548,8 @@ export default function System({ active }: { active: boolean }) {
           detail={`15s ${pct1(cpu?.usage_15s)} · 60s ${pct1(cpu?.usage_60s)}`}
           spark={sparkCpu}
           tone={cpuTone}
-        >
-          <MonitorCores cores={cpu?.per_core} />
-        </KpiCard>
+        />
         <KpiCard
-          className="monitor-kpi--memory"
           label="内存"
           icon={<DatabaseOutlined />}
           onClick={() => showProcesses('mem_mb')}
@@ -568,11 +564,10 @@ export default function System({ active }: { active: boolean }) {
             {memSplit.hasZram && memSplit.zramOrigSize > 0 && (
               <span>zram 压缩前 {fmtBytes(memSplit.zramOrigSize)}</span>
             )}
+            <span className="monitor-num">{swapLine}</span>
           </div>
-          <div className="monitor-memory-swap monitor-num">{swapLine}</div>
         </KpiCard>
         <KpiCard
-          className="monitor-kpi--disk"
           label={`磁盘${busyDisk?.mount ? ' ' + busyDisk.mount : ''}`}
           icon={<HddOutlined />}
           value={busyDisk?.percent == null ? '—' : pct1(busyDisk.percent)}
@@ -620,7 +615,6 @@ export default function System({ active }: { active: boolean }) {
           </div>
         </KpiCard>
         <KpiCard
-          className="monitor-kpi--net"
           label="网速"
           icon={<CloudDownloadOutlined />}
           value={`↓ ${fmtRate(netRx)}`}
@@ -631,18 +625,15 @@ export default function System({ active }: { active: boolean }) {
         />
       </div>
 
-      <div className="monitor-dashboard monitor-bento">
-        <MonitorTrendGrid
-          range={range}
-          onRangeChange={setRange}
-          points={trendPoints}
-          loading={trendLoading}
-          live={liveTrend}
-        />
-        <div className="monitor-bento-span-4 monitor-pressure-slot">
-          <MonitorPressure data={data} temperatures={info?.temperatures} />
-        </div>
-      </div>
+      <MonitorTrendGrid
+        range={range}
+        onRangeChange={setRange}
+        points={trendPoints}
+        loading={trendLoading}
+        live={liveTrend}
+        cores={cpu?.per_core}
+        pressure={<MonitorPressure data={data} />}
+      />
 
       <section id="monitor-details" className="monitor-details">
         <button
@@ -693,7 +684,7 @@ export default function System({ active }: { active: boolean }) {
               />
             )}
             {detailTab === 'sysinfo' && (
-              <MonitorSystemInfo info={info} loading={infoLoading && info == null} />
+              <MonitorSystemInfo info={info} data={data} loading={infoLoading && info == null} />
             )}
           </div>
         )}

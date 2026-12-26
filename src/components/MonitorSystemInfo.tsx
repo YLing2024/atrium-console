@@ -8,13 +8,15 @@
  */
 import type { ReactNode } from 'react';
 import { Card, Typography } from 'antd';
-import type { SystemInfoResponse } from '../api';
+import type { SystemData, SystemInfoResponse } from '../api';
 import { fmtBytes, fmtDateTime, fmtDuration } from '../format';
 import { memoryBreakdown, swapSummary } from '../monitor';
 
 /** MonitorSystemInfoProps 组件 props。 */
 export interface MonitorSystemInfoProps {
   info: SystemInfoResponse | null;
+  /** 系统 SSE 快照（可选）：补充僵尸进程 / 句柄 / 阻塞 / 15s 平均等实时字段 */
+  data?: SystemData | null;
   loading?: boolean;
 }
 
@@ -34,7 +36,7 @@ interface InfoTile {
  * 系统信息卡片。
  * @param props 见 {@link MonitorSystemInfoProps}
  */
-export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoProps) {
+export default function MonitorSystemInfo({ info, data, loading }: MonitorSystemInfoProps) {
   const addresses = Array.isArray(info?.addresses) ? info.addresses : [];
   const memSplit = memoryBreakdown(info?.memory);
   const swap = info?.swap
@@ -54,6 +56,37 @@ export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoPr
         ? '未启用（zram 已计入内存）'
         : '未启用'
       : `${fmtBytes(swap.used)} / ${fmtBytes(swap.total)}`;
+  const zombie = data?.processes?.zombie;
+  const handles = data?.system?.file_handles;
+  const handlesPercent =
+    handles?.percent == null || !Number.isFinite(Number(handles.percent))
+      ? null
+      : Number(handles.percent);
+  const handlesText =
+    handles == null
+      ? '—'
+      : handlesPercent == null
+        ? '—'
+        : handlesPercent < 0.1 && handles.used
+          ? Number(handles.used).toLocaleString('zh-CN')
+          : handlesPercent.toFixed(1) + '%';
+  const blocked = data?.cpu?.blocked;
+  const usage15s = data?.cpu?.usage_15s;
+  const temperatures = Array.isArray(info?.temperatures) ? info.temperatures : [];
+  const temperatureText =
+    temperatures.length > 0
+      ? temperatures
+          .map((item) => {
+            const label = item.type || item.zone || '—';
+            const value =
+              item.celsius == null || !Number.isFinite(Number(item.celsius))
+                ? '—'
+                : Number(item.celsius).toFixed(1) + ' °C';
+            return `${label} ${value}`;
+          })
+          .join(' · ')
+      : '—';
+  const uptimeSeconds = info?.uptimeSeconds ?? (data?.uptime == null ? null : Number(data.uptime));
   const items: InfoTile[] = [
     { key: 'os', label: '系统', value: orDash(info?.os) },
     { key: 'kernel', label: '内核', value: orDash(info?.kernel) },
@@ -79,7 +112,7 @@ export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoPr
       )
     },
     { key: 'boot', label: '启动时间', value: info?.bootTime ? fmtDateTime(info.bootTime) : '—' },
-    { key: 'uptime', label: '已运行', value: info?.uptimeSeconds == null ? '—' : fmtDuration(info.uptimeSeconds) },
+    { key: 'uptime', label: '已运行', value: uptimeSeconds == null || !Number.isFinite(uptimeSeconds) ? '—' : fmtDuration(uptimeSeconds) },
     { key: 'cpu', label: '处理器', value: orDash(info?.cpuModel) },
     { key: 'cores', label: '逻辑核', value: info?.cpuCores == null ? '—' : String(info.cpuCores) },
     {
@@ -90,7 +123,12 @@ export default function MonitorSystemInfo({ info, loading }: MonitorSystemInfoPr
         : '—'
     },
     { key: 'mem', label: '内存已用 / 总量', value: memText },
-    { key: 'swap', label: 'Swap 已用 / 总量', value: swapText }
+    { key: 'swap', label: 'Swap 已用 / 总量', value: swapText },
+    { key: 'zombie', label: '僵尸进程', value: zombie == null || !Number.isFinite(Number(zombie)) ? '—' : String(Number(zombie)) },
+    { key: 'handles', label: '句柄使用率', value: handlesText },
+    { key: 'blocked', label: '阻塞进程', value: blocked == null ? '—' : String(blocked) },
+    { key: 'usage15s', label: '15s 平均', value: usage15s == null || !Number.isFinite(Number(usage15s)) ? '—' : Number(usage15s).toFixed(1) + '%' },
+    { key: 'temps', label: 'CPU 温度', value: temperatureText }
   ];
 
   return (

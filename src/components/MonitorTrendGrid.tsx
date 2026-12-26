@@ -13,10 +13,13 @@ import { Button, Segmented, Typography, theme } from 'antd';
 import { navigate } from '../router';
 import type { EChartsOption } from './Chart';
 import MonitorTrendCard from './MonitorTrendCard';
-import type { HistoryPoint } from '../api';
+import type { ReactNode } from 'react';
+import type { CoreUsage, HistoryPoint } from '../api';
 import { LIVE_BENTO_SPAN, trendCardGridClass } from '../monitorBento';
 import { readAdminToken } from '../designTokens';
 import { MONITOR_RANGES, formatTrendTooltip, withAlpha, type MonitorRange } from '../monitor';
+import { summarizeCores } from '../monitorCores';
+import MonitorCores from './MonitorCores';
 import { fmtRate } from '../format';
 import { request } from '../api';
 
@@ -27,6 +30,10 @@ interface Props {
   loading?: boolean;
   /** 近 60 秒的实时样本：默认收在「实时」折叠里，展开后显示实时网速 / 连接 / 磁盘 IO */
   live?: LiveTrendSample[];
+  /** 每核使用率（独立「每核」卡片，第 2 行） */
+  cores?: ReadonlyArray<CoreUsage | null | undefined> | null;
+  /** 压力与负载卡片节点（第 3 行第三列，保持独立卡片） */
+  pressure?: ReactNode;
 }
 
 /** 一个挂载点在某一帧的读写速率（字节/秒）。 */
@@ -125,9 +132,10 @@ function liveTickLabel(ts: number): string {
  * 多图趋势网格；历史四图与实时三图共享若干时间点，缺帧断线不补 0。
  * @param props 见 {@link Props}
  */
-export default function MonitorTrendGrid({ range, onRangeChange, points, loading, live = [] }: Props) {
+export default function MonitorTrendGrid({ range, onRangeChange, points, loading, live = [], cores, pressure }: Props) {
   const { token } = theme.useToken();
   const [liveOpen, setLiveOpen] = useState(false);
+  const hasCores = Boolean(summarizeCores(cores));
 
   const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
   useEffect(() => {
@@ -443,7 +451,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
   };
 
   return (
-    <>
+    <div className="monitor-dashboard">
       <div className="monitor-chart-toolbar">
         <Typography.Text type="secondary" className="monitor-chart-toolbar-note">
           桶内均值 1m / 5m / 1h · 拖选或悬停同步历史图
@@ -469,10 +477,18 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         </div>
       </div>
 
+      {hasCores && <MonitorCores cores={cores} />}
+
       {PANELS.map((panel) => (
         <MonitorTrendCard
           key={panel.key}
-          className={trendCardGridClass(panel.key)}
+          className={
+            panel.key === 'cpu' || panel.key === 'mem'
+              ? hasCores
+                ? 'monitor-bento-col-4'
+                : 'monitor-bento-col-6'
+              : 'monitor-bento-col-4'
+          }
           title={panel.title}
           unit={panel.unit === 'B/s' ? '↓/↑' : '%'}
           option={buildOption(panel)}
@@ -483,10 +499,12 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         />
       ))}
 
+      <div className="monitor-bento-col-4 monitor-pressure-slot">{pressure}</div>
+
       {liveOpen && (
         <div id="monitor-live-panel" className="monitor-live-cards">
           <MonitorTrendCard
-            className={`monitor-bento-span-${LIVE_BENTO_SPAN}`}
+            className="monitor-bento-col-4"
             title="实时网速"
             headExtra={`↓ ${fmtRate(live[live.length - 1]?.rx ?? null)} · ↑ ${fmtRate(live[live.length - 1]?.tx ?? null)} · 60s`}
             option={buildLiveRateOption()}
@@ -494,7 +512,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
             height={150}
           />
           <MonitorTrendCard
-            className={`monitor-bento-span-${LIVE_BENTO_SPAN}`}
+            className="monitor-bento-col-4"
             title="网络连接"
             headExtra="60s · 个"
             option={buildLiveNetOption()}
@@ -502,7 +520,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
             height={150}
           />
           <MonitorTrendCard
-            className={`monitor-bento-span-${LIVE_BENTO_SPAN}`}
+            className="monitor-bento-col-4"
             title="磁盘 IO"
             headExtra="60s · B/s"
             option={buildLiveDiskOption()}
@@ -511,6 +529,6 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
           />
         </div>
       )}
-    </>
+    </div>
   );
 }
