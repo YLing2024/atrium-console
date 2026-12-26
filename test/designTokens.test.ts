@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { buildAntdTheme } from '../src/antdTheme.ts';
 import { readAdminToken, readCssVar } from '../src/designTokens.ts';
 
@@ -75,4 +76,27 @@ test('buildAntdTheme：深色映射亮蓝主色、语义软色与深色阴影', 
 test('readAdminToken：无 DOM 时回退到调用方兜底色', () => {
   assert.equal(readCssVar('--admin-chart-2', 'fallback'), 'fallback');
   assert.equal(readAdminToken('chart-2', 'fallback'), 'fallback');
+});
+
+function collectSourceFiles(dir: string, out: string[]): void {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) collectSourceFiles(full, out);
+    else if (entry.endsWith('.css') || entry.endsWith('.tsx')) out.push(full);
+  }
+}
+
+test('样式与组件源码：颜色字面值只允许出现在 tokens.css 与 antdTheme.ts', () => {
+  const srcRoot = fileURLToPath(new URL('../src', import.meta.url));
+  const files: string[] = [];
+  collectSourceFiles(srcRoot, files);
+  const colorLiteral = /#[0-9a-fA-F]{3,8}\b|rgba?\(/g;
+  const hits: string[] = [];
+  for (const file of files) {
+    if (file.endsWith('/styles/tokens.css') || file.endsWith('/antdTheme.ts')) continue;
+    const text = readFileSync(file, 'utf8');
+    const matches = text.match(colorLiteral);
+    if (matches) hits.push(`${file.slice(srcRoot.length)}: ${matches.join(', ')}`);
+  }
+  assert.deepEqual(hits, []);
 });
