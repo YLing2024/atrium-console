@@ -17,6 +17,15 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Segmented, Spin, Typography, theme } from 'antd';
+import {
+  ClockCircleOutlined,
+  CloudDownloadOutlined,
+  DatabaseOutlined,
+  HddOutlined,
+  ReloadOutlined,
+  SwapOutlined,
+  ThunderboltOutlined
+} from '@ant-design/icons';
 import { getServices, getSystemInfo, getSystemMetrics, getSystemServices } from '../api';
 import type {
   HistoryPoint,
@@ -115,6 +124,10 @@ const ANCHORS = [
   ['monitor-ports', '端口']
 ] as const;
 
+/**
+ * 「系统」Tab 面板；`active` 为 false 时暂停 SSE 与定时拉取，画面保留。
+ * @param props.active 当前 Tab 是否激活（必填，无默认值）
+ */
 export default function System({ active }: { active: boolean }) {
   const { token } = theme.useToken();
   const [data, setData] = useState<SystemData | null>(null);
@@ -495,15 +508,13 @@ export default function System({ active }: { active: boolean }) {
     <div className="system monitor-page">
       <div className="system-head monitor-head">
         <div className="monitor-head-title">
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            系统监控
-          </Typography.Title>
+          <h1 className="monitor-title">系统监控</h1>
           <Typography.Text type="secondary" className="monitor-head-sub">
             {host || '—'} · {info?.kernel || osName || '—'} · 运行 {fmtDuration(uptime)}
           </Typography.Text>
         </div>
         <div className="monitor-head-actions">
-          <Typography.Text type="secondary" className="monitor-num">
+          <Typography.Text type="secondary" className="monitor-num monitor-updated">
             更新于 {updated ? updated.toLocaleTimeString('zh-CN') : '—'}
           </Typography.Text>
           <Segmented
@@ -515,7 +526,7 @@ export default function System({ active }: { active: boolean }) {
               { label: '关', value: 'off' }
             ]}
           />
-          <Button size="small" onClick={refresh}>
+          <Button type="primary" shape="round" icon={<ReloadOutlined />} onClick={refresh}>
             刷新
           </Button>
         </div>
@@ -541,6 +552,7 @@ export default function System({ active }: { active: boolean }) {
       <div className="monitor-kpis">
         <KpiCard
           label="CPU"
+          icon={<ThunderboltOutlined />}
           onClick={() => {
             setProcessSort('cpu');
             document.getElementById('monitor-processes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -554,6 +566,7 @@ export default function System({ active }: { active: boolean }) {
         </KpiCard>
         <KpiCard
           label="内存"
+          icon={<DatabaseOutlined />}
           onClick={() => {
             setProcessSort('mem_mb');
             document.getElementById('monitor-processes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -573,6 +586,7 @@ export default function System({ active }: { active: boolean }) {
         </KpiCard>
         <KpiCard
           label={`磁盘${busyDisk?.mount ? ' ' + busyDisk.mount : ''}`}
+          icon={<HddOutlined />}
           value={busyDisk?.percent == null ? '—' : pct1(busyDisk.percent)}
           detail={busyDisk?.mount ? `最满的一块，剩余 ${fmtBytes(busyDisk.free)}` : '—'}
           spark={sparkDisk}
@@ -619,6 +633,7 @@ export default function System({ active }: { active: boolean }) {
         </KpiCard>
         <KpiCard
           label="Swap"
+          icon={<SwapOutlined />}
           value={swapValue}
           detail={swapDetail}
           spark={sparkSwap}
@@ -626,6 +641,7 @@ export default function System({ active }: { active: boolean }) {
         />
         <KpiCard
           label="卡顿指数"
+          icon={<ClockCircleOutlined />}
           value={stallScore == null ? '—' : stallScore.toFixed(1)}
           detail={<StallDetail level={data?.stall_level} psi={cpuPsi60} />}
           spark={sparkStall}
@@ -633,6 +649,7 @@ export default function System({ active }: { active: boolean }) {
         />
         <KpiCard
           label="网速"
+          icon={<CloudDownloadOutlined />}
           value={`↓ ${fmtRate(netRx)}`}
           detail={`累计 ↓${fmtBytes(net?.rx_bytes)} · ↑${fmtBytes(net?.tx_bytes)}`}
           spark={sparkNet}

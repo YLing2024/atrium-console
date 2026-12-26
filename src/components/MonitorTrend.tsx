@@ -12,6 +12,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Card, Segmented, Spin, Typography, theme } from 'antd';
 import type { HistoryPoint } from '../api';
+import { readAdminToken } from '../designTokens';
 import {
   MONITOR_METRICS,
   MONITOR_RANGES,
@@ -29,6 +30,7 @@ import type { EChartsOption } from './Chart';
 // echarts 体积大，保持与旧版一致的动态载入：只有监控页真正画图时才下载。
 const Chart = lazy(() => import('./Chart'));
 
+/** MonitorTrend 组件 props：当前范围、点集与加载态。 */
 export interface MonitorTrendProps {
   /** 当前时间范围 */
   range: MonitorRange;
@@ -78,7 +80,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
     const labels = points.map((point) => formatTrendTooltip(point.ts));
     // 全量点位下固定给 5 个刻度；dataZoom 缩放时不额外增加，避免横轴拥挤。
     const labelInterval = Math.max(0, Math.ceil(points.length / 5) - 1);
-    const colors = [token.colorPrimary, token.colorSuccess];
+    const colors = [token.colorPrimary, readAdminToken('chart-2', token.colorPrimary)];
     const axisLabel = { color: token.colorTextTertiary, fontSize: 11 };
     const rateMax = Math.max(
       1,
@@ -99,7 +101,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
         backgroundColor: token.colorBgElevated,
         borderColor: token.colorBorderSecondary,
         textStyle: { color: token.colorText, fontSize: 12 },
-        extraCssText: `border-radius: ${token.borderRadiusLG}px; box-shadow: none;`,
+        extraCssText: `border-radius: 12px; box-shadow: ${token.boxShadowSecondary};`,
         formatter: (params: unknown) => {
           const list = (Array.isArray(params) ? params : []) as TooltipParam[];
           if (!list.length) return '';
@@ -156,7 +158,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
           showSymbol: false,
           symbol: 'none',
           sampling: 'lttb' as const,
-          lineStyle: { width: 1.5, color },
+          lineStyle: { width: 2, color },
           itemStyle: { color },
           areaStyle: index === 0
             ? {
@@ -167,7 +169,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
                   x2: 0,
                   y2: 1,
                   colorStops: [
-                    { offset: 0, color: withAlpha(color, 0.16) },
+                    { offset: 0, color: withAlpha(color, 0.22) },
                     { offset: 1, color: withAlpha(color, 0) }
                   ]
                 }
@@ -184,7 +186,7 @@ export default function MonitorTrend({ range, onRangeChange, points, loading }: 
     [seriesValues, spec.series]
   );
   const isEmpty = points.length === 0;
-  const colors = [token.colorPrimary, token.colorSuccess];
+  const colors = [token.colorPrimary, readAdminToken('chart-2', token.colorPrimary)];
 
   return (
     <Card className="monitor-card" title="趋势" style={{ height: '100%' }}>

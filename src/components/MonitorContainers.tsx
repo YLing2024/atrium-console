@@ -11,7 +11,8 @@ import type { TableColumnsType } from 'antd';
 import type { ContainerStat } from '../api';
 import { fmtMB, fmtPct } from '../format';
 
-interface Props {
+/** MonitorContainersProps 组件 props。 */
+export interface MonitorContainersProps {
   containers: ContainerStat[];
   loading?: boolean;
 }
@@ -35,7 +36,11 @@ function stateColor(state?: string): string {
 const fmt1 = (v?: number) => fmtPct(v);
 const fmtInt = (v?: number) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
 
-export default function MonitorContainers({ containers, loading }: Props) {
+/**
+ * 容器全量卡片：运行中 / 暂停 / 退出状态胶囊标签，支持名称或镜像搜索。
+ * @param props 见 {@link MonitorContainersProps}
+ */
+export default function MonitorContainers({ containers, loading }: MonitorContainersProps) {
   const [query, setQuery] = useState('');
 
   const rows = useMemo(() => {
@@ -145,24 +150,26 @@ export default function MonitorContainers({ containers, loading }: Props) {
   return (
     <Card
       className="monitor-card monitor-table-card"
-      title="容器"
+      title={
+        <span className="monitor-card-heading">
+          容器
+          <span className="monitor-card-sub monitor-num">共 {containers.length} 个容器</span>
+        </span>
+      }
       extra={
-        <Typography.Text type="secondary" className="monitor-num">
-          共 {containers.length} 个容器
-        </Typography.Text>
+        <div className="monitor-table-tools">
+          <Input
+            allowClear
+            size="small"
+            placeholder="搜索容器名 / 镜像"
+            aria-label="搜索容器名或镜像"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="monitor-table-search"
+          />
+        </div>
       }
     >
-      <div className="monitor-table-tools">
-        <Input
-          allowClear
-          size="small"
-          placeholder="搜索容器名 / 镜像"
-          aria-label="搜索容器名或镜像"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="monitor-table-search"
-        />
-      </div>
       <Table<ContainerStat>
         rowKey={(row) => row.name}
         size="small"

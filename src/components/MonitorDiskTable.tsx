@@ -12,6 +12,7 @@ import type { DiskInfo, SystemDiskInfo } from '../api';
 import { fmtBytes, fmtRate } from '../format';
 import { filterDisks, mergeDiskRows, type DiskRow } from '../monitorTable';
 
+/** MonitorDiskTableProps 组件 props。 */
 export interface MonitorDiskTableProps {
   /** `/api/admin/system/info` 的 disks（含 inode） */
   disks: SystemDiskInfo[];
@@ -162,24 +163,26 @@ export default function MonitorDiskTable({ disks, live, loading }: MonitorDiskTa
   return (
     <Card
       className="monitor-card monitor-table-card"
-      title="磁盘"
+      title={
+        <span className="monitor-card-heading">
+          磁盘
+          <span className="monitor-card-sub monitor-num">共 {disks.length} 个挂载点</span>
+        </span>
+      }
       extra={
-        <Typography.Text type="secondary" className="monitor-num">
-          共 {disks.length} 个挂载点
-        </Typography.Text>
+        <div className="monitor-table-tools">
+          <Input
+            allowClear
+            size="small"
+            placeholder="搜索挂载点 / 设备"
+            aria-label="搜索挂载点或文件系统"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="monitor-table-search"
+          />
+        </div>
       }
     >
-      <div className="monitor-table-tools">
-        <Input
-          allowClear
-          size="small"
-          placeholder="搜索挂载点 / 设备"
-          aria-label="搜索挂载点或文件系统"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="monitor-table-search"
-        />
-      </div>
       <Table<DiskRow>
         rowKey={(row) => row.mount + row.filesystem}
         size="small"

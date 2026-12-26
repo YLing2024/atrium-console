@@ -1,12 +1,14 @@
-/* ============ 系统监控 ============ */
-/* 面板主体与标题行：布局 glue（标题字号/字距由 antd 组件承担）。
-   .system 与 .system-head 被 System / 版本 / 管理 / 公开应用中心共用，勿删。 */
+/* ==========================================================================
+   系统监控（FlClash 风格）：页头 / 锚点 / KPI / 趋势 / 压力 / 四张全量表 / 系统信息。
+   面板主体 .system 与 .system-head 被 System / Sites / Manage / BlogAdmin 共用，保留通用约定；
+   颜色 / 圆角 / 阴影只消费 --admin-* 令牌。
+   ========================================================================== */
+
 .system {
   padding: 24px;
   overflow-y: auto;
   overflow-x: hidden;
   height: 100%;
-  /* 2026-10-19 用户要求：内容区占满可用宽度（原先锁 1080px，右侧留白过多） */
   max-width: none;
   width: 100%;
   margin: 0;
@@ -19,42 +21,36 @@
   flex-wrap: wrap;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--ant-color-border, ButtonBorder);
+  border-bottom: 1px solid var(--admin-line);
   margin-bottom: 20px;
 }
 
-/* 公开「应用中心」页不使用 antd，标题仍走这里的 h2 样式 */
+/* 公开「应用中心」/ 站点 / 管理页仍复用这里的 h2 标题 */
 .system-head h2 {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ant-color-text, CanvasText);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
 }
 
 /* 2026-10-19 用户反馈：表格 sticky 表头悬空且半透明，下面的行从缝里透出来。
-   antd 的 offsetHeader 依赖一个并不存在的固定页头，这里直接用 CSS 钉住：
-   - 表头贴容器顶（top: 0）
-   - 给不透明底色，滚动时不会看到下面的行
-   - 层级高于单元格，避免被 hover 行覆盖 */
+   FlClash 改版：钉在容器顶、不透明 --admin-surface、去掉 antd 的竖分隔线。 */
 .system .ant-table-thead > tr > th {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--ant-color-bg-container, Canvas);
+  background: var(--admin-surface);
 }
 
 .system .ant-table-thead > tr > th::before {
-  /* antd 默认在 th 上画一条分隔线，sticky 时会浮在内容之上，这里去掉 */
   display: none;
 }
 
-/* ============ 监控总览（2026-10-20 视觉重构） ============ */
-/* 8px 栅格：卡间距 16、区块间距 24；卡片圆角 8；数字统一等宽。 */
+/* ============ 监控总览 ============ */
 .monitor-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--admin-gap-section);
   width: 100%;
   min-width: 0;
   font-variant-numeric: tabular-nums;
@@ -63,17 +59,30 @@
 .monitor-head {
   align-items: flex-end;
   margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .monitor-head-title {
   min-width: 0;
 }
 
+.monitor-title {
+  margin: 0;
+  font-family: var(--admin-font-display);
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+}
+
 .monitor-head-sub {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 13px;
   line-height: 1.5;
+  color: var(--admin-text-2);
   overflow-wrap: anywhere;
 }
 
@@ -85,88 +94,170 @@
   font-size: 12px;
 }
 
+.monitor-updated {
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
 .monitor-num {
   font-variant-numeric: tabular-nums;
 }
 
-/* KPI 带：桌面 6 等分（CPU/内存/磁盘/Swap/卡顿/运行队列），中屏三列、窄屏两列。 */
-.monitor-kpis {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
+/* ---------- 锚点导航：胶囊 chips ---------- */
+.monitor-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -8px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
+.monitor-anchors a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-2);
+  color: var(--admin-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color var(--admin-dur-fast) var(--admin-ease),
+    color var(--admin-dur-fast) var(--admin-ease);
+}
+
+.monitor-anchors a:hover {
+  background: var(--admin-surface-3);
+  color: var(--admin-text);
+}
+
+/* ---------- 卡片统一 ---------- */
 .monitor-card.ant-card {
-  border-radius: var(--ant-border-radius-lg, 8px);
   min-width: 0;
+  border-radius: var(--admin-radius-card);
+  background: var(--admin-surface);
 }
 
 .monitor-card > .ant-card-head {
   min-width: 0;
-  padding: 0 16px;
+  padding: 0 20px;
+}
+
+.monitor-card > .ant-card-head .ant-card-head-title {
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .monitor-card .ant-card-body {
   min-width: 0;
-  padding: 16px;
+  padding: var(--admin-card-padding);
+}
+
+/* ---------- KPI 带：桌面 3×2；≥1600 六列；平板两列；手机单列 ---------- */
+.monitor-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--admin-gap-card);
+  align-items: stretch;
 }
 
 .monitor-kpi-card.ant-card {
-  border-radius: var(--ant-border-radius-lg, 8px);
   min-width: 0;
+  border-radius: var(--admin-radius-card);
+  height: 100%;
 }
 
 .monitor-kpi-card .ant-card-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   height: 100%;
   min-width: 0;
-  padding: 16px;
+  padding: 20px;
+}
+
+.monitor-kpi-card--clickable {
+  cursor: pointer;
+  transition: transform var(--admin-dur) var(--admin-ease),
+    box-shadow var(--admin-dur) var(--admin-ease);
+}
+
+.monitor-kpi-card--clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--admin-shadow-lg);
+}
+
+.monitor-kpi-card--clickable:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
 }
 
 .monitor-kpi-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+.monitor-kpi-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.monitor-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+  font-size: 15px;
 }
 
 .monitor-kpi-label {
   font-size: 12px;
-  line-height: 28px;
-  white-space: nowrap;
-}
-
-.monitor-spark {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 28px;
-  overflow: visible;
-}
-
-.monitor-kpi-value {
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.4;
+  color: var(--admin-text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 带单位的长数值（网速）：字号降一档，避免 1/6 列宽下被省略号截断。 */
-.monitor-kpi-value--compact {
-  font-size: 20px;
-  letter-spacing: -0.2px;
+.monitor-spark {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 36px;
+  overflow: visible;
 }
 
-/* 主数字下方的第二行数值（网速 ↑ 发送）：与主数字同权重，只降一档字号。 */
+.monitor-kpi-value {
+  font-family: var(--admin-font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 带单位的长数值（网速）：字号降一档，避免列宽下被省略号截断。 */
+.monitor-kpi-value--compact {
+  font-size: 22px;
+}
+
 .monitor-kpi-value-secondary {
+  font-family: var(--admin-font-display);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
-  color: var(--ant-color-text-secondary);
+  color: var(--admin-text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -175,17 +266,16 @@
 .monitor-kpi-detail {
   flex: 1;
   min-height: 18px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
-  color: var(--ant-color-text-secondary);
+  color: var(--admin-text-2);
   overflow-wrap: anywhere;
 }
 
-/* 磁盘 KPI 的进度条：与数字同色，宽度按使用率映射。 */
 .monitor-kpi-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--ant-color-fill-secondary);
+  height: 8px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-2);
   overflow: hidden;
 }
 
@@ -193,11 +283,9 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  transition: width 150ms ease;
+  transition: width var(--admin-dur-fast) var(--admin-ease);
 }
 
-/* 磁盘 KPI 卡内逐盘用量条：一块盘一行（挂载点 · 已用/总量 · 百分比 + 细条），
-   两块盘都不再需要滚到下方明细表才看得见。 */
 .monitor-disk-bars {
   display: flex;
   flex-direction: column;
@@ -218,9 +306,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.3;
-  color: var(--ant-color-text-secondary);
+  color: var(--admin-text-2);
 }
 
 .monitor-disk-bar-mount {
@@ -236,14 +324,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ant-color-text-tertiary);
+  color: var(--admin-text-3);
 }
 
 .monitor-disk-bar-track {
   display: block;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--ant-color-fill-secondary);
+  height: 5px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-2);
   overflow: hidden;
 }
 
@@ -251,56 +339,28 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  transition: width 150ms ease;
+  transition: width var(--admin-dur-fast) var(--admin-ease);
 }
 
 .monitor-disk-bar-empty {
-  font-size: 11px;
-  color: var(--ant-color-text-tertiary);
+  font-size: 11.5px;
+  color: var(--admin-text-3);
 }
 
-/* 系统信息里的公网 IP：地址 + 线路标注（高防 / 普通 / 默认出口） */
-.monitor-ip-list {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-}
-
-.monitor-ip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.monitor-ip-addr {
-  font-variant-numeric: tabular-nums;
-}
-
-.monitor-ip-role {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--ant-color-fill-secondary);
-  color: var(--ant-color-text-secondary);
-  font-size: 11px;
-  line-height: 18px;
-}
-
-.monitor-ip-role--default {
-  background: var(--ant-color-primary-bg);
-  color: var(--ant-color-primary);
-}
-
-/* 每核迷你条：8 个等宽竖槽，条高即使用率。 */
 .monitor-core-bars {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
-  height: 26px;
+  justify-content: space-between;
+  gap: 4px;
+  height: 36px;
   margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: var(--admin-radius-control);
+  background: var(--admin-surface-2);
 }
 
 .monitor-core-bars--empty {
-  background: transparent;
+  background: var(--admin-surface-2);
 }
 
 .monitor-core-bar-track {
@@ -309,31 +369,32 @@
   height: 100%;
   display: flex;
   align-items: flex-end;
-  background: var(--ant-color-fill-quaternary);
-  border-radius: 2px;
+  justify-content: center;
+  border-radius: var(--admin-radius-pill);
   outline: none;
 }
 
 .monitor-core-bar-track:focus-visible {
-  box-shadow: 0 0 0 2px var(--ant-color-primary-border);
+  box-shadow: 0 0 0 2px var(--admin-accent);
 }
 
 .monitor-core-bar {
   display: block;
-  width: 100%;
+  width: 5px;
+  max-width: 100%;
   min-height: 2px;
-  border-radius: 2px;
-  transition: height 150ms ease, background 150ms ease;
+  border-radius: var(--admin-radius-pill);
+  transition: height var(--admin-dur-fast) var(--admin-ease),
+    background var(--admin-dur-fast) var(--admin-ease);
 }
 
-/* 内存卡的细项：可用 / 缓存 / zram 压缩前（无 zram 时只显示前两项）。 */
 .monitor-memory-extra {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.5;
-  color: var(--ant-color-text-tertiary);
+  color: var(--admin-text-3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -351,303 +412,25 @@
   flex: 0 0 6px;
 }
 
-/* 主区用 12 栅格，桌面按 8/4 分栏。 */
-.monitor-main {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 16px;
-  min-width: 0;
-}
-
-.monitor-main > * {
-  min-width: 0;
-}
-
-.monitor-span-8 {
-  grid-column: span 8;
-}
-
-.monitor-span-4 {
-  grid-column: span 4;
-}
-
-.monitor-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.monitor-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--ant-color-text-secondary);
-}
-
-.monitor-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.monitor-legend-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.monitor-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 260px;
-}
-
-.monitor-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ant-color-text-secondary);
-}
-
-.monitor-card-note {
-  display: block;
-  font-size: 12px;
-}
-
-.monitor-psi {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 8px;
-}
-
-.monitor-psi-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 13px;
-}
-
-.monitor-psi-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--ant-color-fill-secondary);
-  overflow: hidden;
-}
-
-.monitor-psi-fill {
-  height: 100%;
-  border-radius: inherit;
-  transition: width 150ms ease;
-}
-
-.monitor-load {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--ant-color-border-secondary);
-}
-
-.monitor-load-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.monitor-load-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.monitor-load-label {
-  font-size: 12px;
-}
-
-.monitor-load-value {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.monitor-load-note {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-/* 压力卡底部三个小指标：运行时长 / 僵尸 / 句柄。 */
-.monitor-vitals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ant-color-border-secondary);
-}
-
-.monitor-vital {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.monitor-vital-label {
-  font-size: 11px;
-  cursor: help;
-}
-
-.monitor-vital-value {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-/* 磁盘明细表：进度条在左、数字在右，窄屏也不撑破表格。 */
-.monitor-disk-usage {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.monitor-disk-usage .ant-progress {
-  flex: 1 1 auto;
-  min-width: 60px;
-  margin: 0;
-}
-
-/* 采集失败 / 降级说明（端口表复用）。 */
-.monitor-audit-note {
-  display: block;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.monitor-boot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-
-/* 分区锚点：一行可换行，窄屏不产生横向滚动。 */
-.monitor-anchors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: -8px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.monitor-anchors a {
-  color: var(--ant-color-text-secondary);
-  white-space: nowrap;
-}
-
-.monitor-anchors a:hover {
-  color: var(--ant-color-primary);
-}
-
-.monitor-section {
-  min-width: 0;
-}
-
-/* 表格卡：工具条（搜索 / 过滤 / 列）在窄屏换行，表格自身横滑。 */
-.monitor-table-card .ant-card-body {
-  padding: 12px 16px;
-}
-
-.monitor-table-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  min-width: 0;
-  margin-bottom: 10px;
-}
-
-.monitor-table-search {
-  flex: 1 1 180px;
-  min-width: 140px;
-  max-width: 280px;
-}
-
-.monitor-column-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 140px;
-}
-
-.monitor-table-empty-tag {
-  margin-top: 8px;
-}
-
-.monitor-trend-toolbar {
-  justify-content: flex-start;
-}
-
-.monitor-temperature-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 8px;
-  font-size: 13px;
-}
-
-.monitor-temperature-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-}
-
-@media (max-width: 1200px) {
+/* ---------- 响应式（页面 / KPI） ---------- */
+@media (min-width: 1600px) {
   .monitor-kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
-  .monitor-span-8,
-  .monitor-span-4 {
-    grid-column: span 12;
-  }
-
-}
-
-@media (max-width: 768px) {
   .monitor-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* 两列换行后仍要求卡片等高：固定行高下限，细节文字只在卡内换行。 */
-  .monitor-kpi-card.ant-card {
-    min-height: 172px;
+  .monitor-span-8,
+  .monitor-span-4 {
+    grid-column: span 12;
   }
+}
 
+@media (max-width: 767px) {
   .monitor-head {
     align-items: flex-start;
   }
@@ -658,70 +441,12 @@
   }
 }
 
-@media (max-width: 420px) {
-  .monitor-kpi-value {
-    font-size: 24px;
-  }
-
-  .monitor-legend {
-    gap: 12px;
-  }
-}
-
-/* 390px：KPI 单列纵向排列，避免两列把挂载点小字挤成多行。 */
 @media (max-width: 480px) {
   .monitor-kpis {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .monitor-vitals {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .monitor-kpi-value {
+    font-size: 28px;
   }
-}
-
-/* 趋势区：多图共享时间轴（2×2 桌面 / 单列窄屏） */
-.monitor-trend-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.monitor-trend-cell--wide {
-  grid-column: span 2;
-}
-
-.monitor-trend-cell {
-  min-width: 0;
-  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
-  border-radius: 6px;
-  padding: 8px 10px 2px;
-}
-
-.monitor-trend-cell-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
-}
-
-.monitor-trend-cell-unit {
-  font-size: 11px;
-  color: var(--ant-color-text-tertiary, rgba(0, 0, 0, 0.45));
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 767px) {
-  .monitor-trend-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .monitor-trend-cell--wide {
-    grid-column: span 1;
-  }
-}
-
-/* 进程表里「本窗口没有流量」的占位：比一排 0.0 B/s 更安静。 */
-.monitor-dim {
-  color: var(--ant-color-text-quaternary);
 }

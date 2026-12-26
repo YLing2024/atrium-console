@@ -13,6 +13,7 @@ import type { ProcessInfo } from '../api';
 import { fmtMB, fmtPct, fmtRate, fmtRateCompact } from '../format';
 import { filterProcesses } from '../monitorTable';
 
+/** MonitorProcessTableProps 组件 props。 */
 export interface MonitorProcessTableProps {
   /** `/api/admin/services` 的 processes（全量，未截断） */
   processes: ProcessInfo[];
@@ -224,29 +225,31 @@ export default function MonitorProcessTable({ processes, total, loading, sortBy 
   return (
     <Card
       className="monitor-card monitor-table-card"
-      title="进程"
+      title={
+        <span className="monitor-card-heading">
+          进程
+          <span className="monitor-card-sub monitor-num">共 {totalCount} 个进程</span>
+        </span>
+      }
       extra={
-        <Typography.Text type="secondary" className="monitor-num">
-          共 {totalCount} 个进程
-        </Typography.Text>
+        <div className="monitor-table-tools">
+          <Input
+            allowClear
+            size="small"
+            placeholder="搜索名称 / PID"
+            aria-label="搜索进程名称或 PID"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="monitor-table-search"
+          />
+          <Popover content={columnMenu} trigger="click" placement="bottomRight">
+            <Button size="small" shape="round" icon={<SettingOutlined />}>
+              列
+            </Button>
+          </Popover>
+        </div>
       }
     >
-      <div className="monitor-table-tools">
-        <Input
-          allowClear
-          size="small"
-          placeholder="搜索名称 / PID"
-          aria-label="搜索进程名称或 PID"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="monitor-table-search"
-        />
-        <Popover content={columnMenu} trigger="click" placement="bottomRight">
-          <Button size="small" icon={<SettingOutlined />}>
-            列
-          </Button>
-        </Popover>
-      </div>
       <Table<ProcessInfo>
         rowKey={(row) => String(row.pid)}
         size="small"

@@ -8,6 +8,8 @@
 @import './styles/login.css';
 @import './styles/browse.css';
 @import './styles/monitoring.css';
+@import './styles/monitor-trend.css';
+@import './styles/monitor-tables.css';
 @import './styles/blog.css';
 @import './styles/mobile.css';
 @import './styles/admin.css';

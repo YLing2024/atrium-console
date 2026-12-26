@@ -1,0 +1,201 @@
+/* ==========================================================================
+   系统监控（表格 / 系统信息）：磁盘 / 进程 / 服务 / 端口 卡片与系统信息 tile。
+   与 monitoring.css 同属监控页分区，在 styles.css 中紧随其后加载；只消费 --admin-* 令牌。
+   ========================================================================== */
+
+/* ---------- 磁盘 / 进程 / 服务 / 端口 卡片 ---------- */
+.monitor-section {
+  min-width: 0;
+}
+
+.monitor-table-card .ant-card-head {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.monitor-table-card .ant-card-head-title {
+  padding: 0;
+}
+
+.monitor-table-card .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.monitor-table-card .ant-card-extra {
+  margin-inline-start: 12px;
+}
+
+.monitor-card-heading {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.monitor-card-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--admin-text-2);
+}
+
+.monitor-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.monitor-table-search {
+  flex: 0 1 220px;
+  min-width: 140px;
+  width: 220px;
+}
+
+.monitor-table-tools .ant-input-affix-wrapper,
+.monitor-table-tools .ant-input,
+.monitor-table-tools .ant-select-selector {
+  border-radius: var(--admin-radius-pill);
+}
+
+.monitor-column-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.monitor-table-empty-tag {
+  margin-top: 8px;
+}
+
+.monitor-disk-usage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.monitor-disk-usage .ant-progress {
+  flex: 1 1 auto;
+  min-width: 60px;
+  margin: 0;
+}
+
+.monitor-audit-note {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--admin-text-2);
+}
+
+.monitor-boot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+  font-size: 12px;
+}
+
+/* ---------- 系统信息 tile 分组 ---------- */
+.monitor-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.monitor-info-tile {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+}
+
+.monitor-info-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--admin-text-2);
+}
+
+.monitor-info-value {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--admin-text);
+  overflow-wrap: anywhere;
+}
+
+.monitor-ip-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.monitor-ip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.monitor-ip-addr {
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-ip-role {
+  padding: 0 8px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-3);
+  color: var(--admin-text-2);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.monitor-ip-role--default {
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-strong);
+}
+
+/* 进程表里「本窗口没有流量」的占位：比一排 0.0 B/s 更安静。 */
+.monitor-dim {
+  color: var(--admin-text-3);
+}
+
+
+/* ---------- 响应式（表格卡片 / 系统信息） ---------- */
+@media (max-width: 1100px) {
+  .monitor-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .monitor-table-card .ant-card-extra {
+    width: 100%;
+    margin: 0 0 6px;
+  }
+
+  .monitor-table-tools {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .monitor-table-search {
+    flex: 1 1 160px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .monitor-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

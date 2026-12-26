@@ -1,0 +1,264 @@
+/* ==========================================================================
+   系统监控（趋势 / 压力）：趋势多图网格与压力负载卡。
+   与 monitoring.css 同属监控页分区，在 styles.css 中紧随其后加载；只消费 --admin-* 令牌。
+   ========================================================================== */
+
+/* ---------- 趋势 + 压力：8/4 栅格 ---------- */
+.monitor-main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--admin-gap-card);
+  min-width: 0;
+}
+
+.monitor-main > * {
+  min-width: 0;
+}
+
+.monitor-span-8 {
+  grid-column: span 8;
+}
+
+.monitor-span-4 {
+  grid-column: span 4;
+}
+
+.monitor-card .ant-card-extra {
+  min-width: 0;
+}
+
+.monitor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.monitor-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
+.monitor-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.monitor-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.monitor-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+}
+
+.monitor-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-text-2);
+}
+
+.monitor-card-note {
+  display: block;
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
+.monitor-trend-toolbar {
+  justify-content: flex-start;
+}
+
+/* 趋势区：多图共享时间轴（2×2 桌面 / 单列窄屏） */
+.monitor-trend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.monitor-trend-cell--wide {
+  grid-column: span 2;
+}
+
+.monitor-trend-cell {
+  min-width: 0;
+  padding: 8px 10px 2px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+}
+
+.monitor-trend-cell-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
+.monitor-trend-cell-unit {
+  font-size: 11px;
+  color: var(--admin-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 压力与负载 ---------- */
+.monitor-psi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.monitor-psi-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.monitor-psi-track {
+  height: 8px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-2);
+  overflow: hidden;
+}
+
+.monitor-psi-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--admin-dur-fast) var(--admin-ease);
+}
+
+.monitor-load {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-line);
+}
+
+.monitor-load-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.monitor-load-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+}
+
+.monitor-load-label {
+  font-size: 12px;
+  color: var(--admin-text-2);
+}
+
+.monitor-load-value {
+  font-family: var(--admin-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--admin-text);
+}
+
+.monitor-load-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--admin-text-2);
+  overflow-wrap: anywhere;
+}
+
+.monitor-vitals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.monitor-vital {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--admin-radius-tile);
+  background: var(--admin-surface-2);
+}
+
+.monitor-vital-label {
+  font-size: 11.5px;
+  color: var(--admin-text-2);
+  cursor: help;
+}
+
+.monitor-vital-value {
+  font-family: var(--admin-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--admin-text);
+  overflow-wrap: anywhere;
+}
+
+.monitor-temperature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.monitor-temperature-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: var(--admin-radius-pill);
+  background: var(--admin-surface-2);
+}
+
+/* ---------- 响应式（趋势 / 压力） ---------- */
+@media (max-width: 767px) {
+  .monitor-trend-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .monitor-trend-cell--wide {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .monitor-legend {
+    gap: 12px;
+  }
+}

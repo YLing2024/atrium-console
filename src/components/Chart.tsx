@@ -38,11 +38,17 @@ export type EChartsOption = ComposeOption<
   | LegendComponentOption
 >;
 
+/** Chart 组件 props：ECharts 配置、容器高度与联动分组。 */
 export interface ChartProps {
+  /** ECharts 配置；颜色一律由调用方从 antd / --admin-* token 注入 */
   option: EChartsOption;
+  /** 图表高度，数字按 px 处理；默认 200 */
   height?: number | string;
+  /** 外层容器 className */
   className?: string;
+  /** 是否显示加载遮罩；默认不显示 */
   loading?: boolean;
+  /** 实例初始化完成回调（用于 connect 等外部联动） */
   onReady?: (chart: EChartsType) => void;
   /**
    * 同一 group 的多个图表会被 echarts.connect 联动：
@@ -55,7 +61,8 @@ const LOADING_TEXT = '数据采集中…';
 
 /**
  * ECharts 唯一入口：负责实例生命周期（init / setOption / resize / dispose）与主题重建。
- * 颜色一律由调用方从 antd 主题 token 注入 option，这里不写死任何颜色。
+ * 颜色一律由调用方从 antd token / --admin-* 令牌注入 option，这里不写死任何颜色；
+ * 深浅主题切换时重建实例，保证 canvas 取到新主题色。
  */
 export default function Chart({
   option,
@@ -91,7 +98,7 @@ export default function Chart({
         chart.showLoading('default', {
           text: LOADING_TEXT,
           color: tokenRef.current.colorPrimary,
-          textColor: tokenRef.current.colorText,
+          textColor: tokenRef.current.colorTextSecondary,
           maskColor: tokenRef.current.colorBgContainer
         });
       } else {
@@ -160,13 +167,13 @@ export default function Chart({
       chart.showLoading('default', {
         text: LOADING_TEXT,
         color: token.colorPrimary,
-        textColor: token.colorText,
+        textColor: token.colorTextSecondary,
         maskColor: token.colorBgContainer
       });
     } else {
       chart.hideLoading();
     }
-  }, [loading, token.colorPrimary, token.colorText, token.colorBgContainer]);
+  }, [loading, token.colorPrimary, token.colorTextSecondary, token.colorBgContainer]);
 
   return (
     <div

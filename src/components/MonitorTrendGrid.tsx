@@ -13,7 +13,8 @@ import { Button, Card, Segmented, Space, Typography, theme } from 'antd';
 import { navigate } from '../router';
 import Chart, { type EChartsOption } from './Chart';
 import type { HistoryPoint } from '../api';
-import { MONITOR_RANGES, formatTrendTooltip, type MonitorRange } from '../monitor';
+import { readAdminToken } from '../designTokens';
+import { MONITOR_RANGES, formatTrendTooltip, withAlpha, type MonitorRange } from '../monitor';
 import { fmtRate } from '../format';
 import { request } from '../api';
 
@@ -65,24 +66,26 @@ interface AnomalyEvent {
   value: number;
 }
 
+type PaletteKey = 'accent' | 'secondary' | 'success' | 'warning' | 'error';
+
 interface Panel {
   key: string;
   title: string;
   unit: string;
-  colors: string[];
+  colors: PaletteKey[];
   fields: string[];
 }
 
 /** 四张小图：CPU / 内存 / 磁盘 / 网络。字段名与 /metrics 返回一致。 */
 const PANELS: Panel[] = [
-  { key: 'cpu', title: 'CPU', unit: '%', colors: ['primary'], fields: ['cpu'] },
-  { key: 'mem', title: '内存', unit: '%', colors: ['success'], fields: ['mem_percent'] },
+  { key: 'cpu', title: 'CPU', unit: '%', colors: ['accent'], fields: ['cpu'] },
+  { key: 'mem', title: '内存', unit: '%', colors: ['secondary'], fields: ['mem_percent'] },
   { key: 'disk', title: '磁盘', unit: '%', colors: ['warning'], fields: ['disk_percent'] },
   {
     key: 'net',
     title: '网络',
     unit: 'B/s',
-    colors: ['primary', 'error'],
+    colors: ['accent', 'secondary'],
     fields: ['net_rx_rate', 'net_tx_rate']
   }
 ];
@@ -116,6 +119,10 @@ function liveTickLabel(ts: number): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+/**
+ * 多图趋势网格；历史四图与实时三图共享若干时间点，缺帧断线不补 0。
+ * @param props 见 {@link Props}
+ */
 export default function MonitorTrendGrid({ range, onRangeChange, points, loading, live = [] }: Props) {
   const { token } = theme.useToken();
 
@@ -141,7 +148,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
 
   const palette = useMemo(
     () => ({
-      primary: token.colorPrimary,
+      accent: token.colorPrimary,
+      // 第二条线取 tokens.css 的青绿令牌；canvas 不解析 var()，运行时读实际色值。
+      secondary: readAdminToken('chart-2', token.colorPrimary),
       success: token.colorSuccess,
       warning: token.colorWarning,
       error: token.colorError
@@ -149,50 +158,76 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     [token]
   );
 
+  const tooltipBase = {
+    trigger: 'axis' as const,
+    backgroundColor: token.colorBgElevated,
+    borderColor: token.colorBorderSecondary,
+    textStyle: { color: token.colorText, fontSize: 12 },
+    extraCssText: `border-radius: 12px; box-shadow: ${token.boxShadowSecondary};`
+  };
+
+  // 面积渐变 22% → 0，与主趋势图一致。
+  const areaFill = (color: string) => ({
+    color: {
+      type: 'linear' as const,
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: withAlpha(color, 0.22) },
+        { offset: 1, color: withAlpha(color, 0) }
+      ]
+    }
+  });
+
   const buildOption = (panel: Panel): EChartsOption => {
-    const series = panel.fields.map((field, i) => ({
-      name: field,
-      type: 'line' as const,
-      smooth: 0.25,
-      symbol: 'none',
-      lineStyle: { width: 1.5 },
-      areaStyle: { opacity: 0.08 },
-      itemStyle: { color: palette[panel.colors[i] as keyof typeof palette] },
-      data: points.map((p) => chartValue(p[field], panel.unit)),
-      // 该指标的基线异常点：找到时间最接近的横轴位置打点
-      markPoint: (() => {
-        const key = ANOMALY_KEY[panel.key];
-        const marks: Array<{ name: string; coord: [number, number]; value: string }> = [];
-        for (const a of anomalies) {
-          if (a.metric !== key) continue;
-          const t = new Date(a.ts).getTime();
-          let best = -1;
-          let bestDiff = Infinity;
-          points.forEach((p, idx) => {
-            const d = Math.abs(p.ts - t);
-            if (d < bestDiff) {
-              bestDiff = d;
-              best = idx;
-            }
-          });
-          if (best >= 0) marks.push({ name: '异常', coord: [best, a.value], value: '!' });
-        }
-        if (marks.length === 0) return undefined;
-        return {
-          symbol: 'pin',
-          symbolSize: 22,
-          itemStyle: { color: token.colorError },
-          label: { fontSize: 10, color: '#fff' },
-          data: marks
-        };
-      })()
-    }));
+    const series = panel.fields.map((field, i) => {
+      const color = palette[panel.colors[i] ?? 'accent'];
+      return {
+        name: field,
+        type: 'line' as const,
+        smooth: 0.25,
+        symbol: 'none',
+        lineStyle: { width: 2, color },
+        areaStyle: areaFill(color),
+        itemStyle: { color },
+        data: points.map((p) => chartValue(p[field], panel.unit)),
+        // 该指标的基线异常点：找到时间最接近的横轴位置打点
+        markPoint: (() => {
+          const key = ANOMALY_KEY[panel.key];
+          const marks: Array<{ name: string; coord: [number, number]; value: string }> = [];
+          for (const a of anomalies) {
+            if (a.metric !== key) continue;
+            const t = new Date(a.ts).getTime();
+            let best = -1;
+            let bestDiff = Infinity;
+            points.forEach((p, idx) => {
+              const d = Math.abs(p.ts - t);
+              if (d < bestDiff) {
+                bestDiff = d;
+                best = idx;
+              }
+            });
+            if (best >= 0) marks.push({ name: '异常', coord: [best, a.value], value: '!' });
+          }
+          if (marks.length === 0) return undefined;
+          return {
+            symbol: 'pin',
+            symbolSize: 22,
+            itemStyle: { color: token.colorError },
+            label: { fontSize: 10, color: token.colorTextLightSolid },
+            data: marks
+          };
+        })()
+      };
+    });
 
     return {
       animation: false,
       grid: { left: 8, right: 8, top: 16, bottom: 20, containLabel: true },
       tooltip: {
-        trigger: 'axis',
+        ...tooltipBase,
         axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
         valueFormatter: (v) =>
           panel.unit === 'B/s' ? fmtRate(Number(v)) : `${Number(v).toFixed(1)}${panel.unit}`
@@ -205,7 +240,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         axisTick: { show: false },
         axisLabel: {
           color: token.colorTextTertiary,
-          fontSize: 10,
+          fontSize: 11,
           interval: Math.max(0, Math.floor(labels.length / 5) - 1),
           formatter: (_v: string, i: number) => shortLabels[i] ?? ''
         }
@@ -214,10 +249,10 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'value',
         axisLabel: {
           color: token.colorTextTertiary,
-          fontSize: 10,
+          fontSize: 11,
           formatter: (v: number) => (panel.unit === 'B/s' ? fmtRate(v) : `${v}%`)
         },
-        splitLine: { lineStyle: { color: token.colorSplit, type: 'dashed' } }
+        splitLine: { lineStyle: { color: token.colorBorderSecondary } }
       },
       dataZoom: [
         {
@@ -234,7 +269,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
   };
 
   const liveLabels = live.map((sample) => liveTickLabel(sample.ts));
-  const liveTick = { color: token.colorTextTertiary, fontSize: 10 };
+  const liveTick = { color: token.colorTextTertiary, fontSize: 11 };
   const liveAxisLabel = { ...liveTick, interval: Math.max(0, Math.floor(live.length / 4) - 1) };
   const liveGrid = { left: 8, right: 8, top: 12, bottom: 28, containLabel: true };
 
@@ -242,7 +277,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     animation: false,
     grid: liveGrid,
     tooltip: {
-      trigger: 'axis',
+      ...tooltipBase,
       axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
       valueFormatter: (v) => `${Number(v)} 个`
     },
@@ -251,7 +286,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       bottom: 0,
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { fontSize: 10, color: token.colorTextSecondary }
+      textStyle: { fontSize: 11, color: token.colorTextSecondary }
     },
     xAxis: {
       type: 'category',
@@ -265,7 +300,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       type: 'value',
       minInterval: 1,
       axisLabel: liveTick,
-      splitLine: { lineStyle: { color: token.colorSplit, type: 'dashed' } }
+      splitLine: { lineStyle: { color: token.colorBorderSecondary } }
     },
     series: [
       {
@@ -273,8 +308,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'line',
         smooth: 0.2,
         symbol: 'none',
-        lineStyle: { width: 1.5 },
-        itemStyle: { color: token.colorPrimary },
+        lineStyle: { width: 2 },
+        areaStyle: areaFill(palette.accent),
+        itemStyle: { color: palette.accent },
         data: live.map((sample) => sample.established)
       },
       {
@@ -282,8 +318,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'line',
         smooth: 0.2,
         symbol: 'none',
-        lineStyle: { width: 1.5 },
-        itemStyle: { color: token.colorWarning },
+        lineStyle: { width: 2 },
+        areaStyle: areaFill(palette.secondary),
+        itemStyle: { color: palette.secondary },
         data: live.map((sample) => sample.timeWait)
       }
     ]
@@ -294,7 +331,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     animation: false,
     grid: liveGrid,
     tooltip: {
-      trigger: 'axis',
+      ...tooltipBase,
       axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
       valueFormatter: (v) => fmtRate(Number(v))
     },
@@ -303,7 +340,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       bottom: 0,
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { fontSize: 10, color: token.colorTextSecondary }
+      textStyle: { fontSize: 11, color: token.colorTextSecondary }
     },
     xAxis: {
       type: 'category',
@@ -316,7 +353,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
     yAxis: {
       type: 'value',
       axisLabel: { ...liveTick, formatter: (v: number) => fmtRate(v) },
-      splitLine: { lineStyle: { color: token.colorSplit, type: 'dashed' } }
+      splitLine: { lineStyle: { color: token.colorBorderSecondary } }
     },
     series: [
       {
@@ -324,9 +361,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'line',
         smooth: 0.2,
         symbol: 'none',
-        lineStyle: { width: 1.5 },
-        areaStyle: { opacity: 0.08 },
-        itemStyle: { color: token.colorPrimary },
+        lineStyle: { width: 2 },
+        areaStyle: areaFill(palette.accent),
+        itemStyle: { color: palette.accent },
         data: live.map((sample) => sample.rx ?? null)
       },
       {
@@ -334,9 +371,9 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         type: 'line',
         smooth: 0.2,
         symbol: 'none',
-        lineStyle: { width: 1.5 },
-        areaStyle: { opacity: 0.05 },
-        itemStyle: { color: token.colorSuccess },
+        lineStyle: { width: 2 },
+        areaStyle: areaFill(palette.secondary),
+        itemStyle: { color: palette.secondary },
         data: live.map((sample) => sample.tx ?? null)
       }
     ]
@@ -344,7 +381,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
 
   const buildLiveDiskOption = (): EChartsOption => {
     const mounts = Array.from(new Set(live.flatMap((sample) => sample.disks.map((d) => d.mount))));
-    const colors = [token.colorPrimary, token.colorSuccess, token.colorWarning, token.colorError];
+    const colors = [palette.accent, palette.secondary, palette.warning, palette.error];
     const series = mounts.flatMap((mount, index) => {
       const readColor = colors[(index * 2) % colors.length];
       const writeColor = colors[(index * 2 + 1) % colors.length];
@@ -354,7 +391,8 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
           type: 'line' as const,
           smooth: 0.2,
           symbol: 'none',
-          lineStyle: { width: 1.5 },
+          lineStyle: { width: 2 },
+          areaStyle: areaFill(readColor),
           itemStyle: { color: readColor },
           data: live.map((sample) => sample.disks.find((d) => d.mount === mount)?.read ?? null)
         },
@@ -363,7 +401,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
           type: 'line' as const,
           smooth: 0.2,
           symbol: 'none',
-          lineStyle: { width: 1.5, type: 'dashed' as const },
+          lineStyle: { width: 2, type: 'dashed' as const },
           itemStyle: { color: writeColor },
           data: live.map((sample) => sample.disks.find((d) => d.mount === mount)?.write ?? null)
         }
@@ -373,7 +411,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       animation: false,
       grid: liveGrid,
       tooltip: {
-        trigger: 'axis',
+        ...tooltipBase,
         axisPointer: { type: 'line', lineStyle: { color: token.colorTextTertiary } },
         valueFormatter: (v) => fmtRate(Number(v))
       },
@@ -382,7 +420,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
         bottom: 0,
         itemWidth: 8,
         itemHeight: 8,
-        textStyle: { fontSize: 10, color: token.colorTextSecondary }
+        textStyle: { fontSize: 11, color: token.colorTextSecondary }
       },
       xAxis: {
         type: 'category',
@@ -395,7 +433,7 @@ export default function MonitorTrendGrid({ range, onRangeChange, points, loading
       yAxis: {
         type: 'value',
         axisLabel: { ...liveTick, formatter: (v: number) => fmtRate(v) },
-        splitLine: { lineStyle: { color: token.colorSplit, type: 'dashed' } }
+        splitLine: { lineStyle: { color: token.colorBorderSecondary } }
       },
       series
     };

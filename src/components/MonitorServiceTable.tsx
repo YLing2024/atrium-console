@@ -13,6 +13,7 @@ import type { SystemServiceInfo } from '../api';
 import { fmtDateTime, fmtMB, fmtPct } from '../format';
 import { filterServices } from '../monitorTable';
 
+/** MonitorServiceTableProps 组件 props。 */
 export interface MonitorServiceTableProps {
   /** 全部运行中单元 */
   services: SystemServiceInfo[];
@@ -120,24 +121,26 @@ export default function MonitorServiceTable({ services, loading }: MonitorServic
   return (
     <Card
       className="monitor-card monitor-table-card"
-      title="服务"
+      title={
+        <span className="monitor-card-heading">
+          服务
+          <span className="monitor-card-sub monitor-num">共 {services.length} 个服务</span>
+        </span>
+      }
       extra={
-        <Typography.Text type="secondary" className="monitor-num">
-          共 {services.length} 个服务
-        </Typography.Text>
+        <div className="monitor-table-tools">
+          <Input
+            allowClear
+            size="small"
+            placeholder="搜索单元名"
+            aria-label="搜索 systemd 单元名"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="monitor-table-search"
+          />
+        </div>
       }
     >
-      <div className="monitor-table-tools">
-        <Input
-          allowClear
-          size="small"
-          placeholder="搜索单元名"
-          aria-label="搜索 systemd 单元名"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="monitor-table-search"
-        />
-      </div>
       <Table<SystemServiceInfo>
         rowKey={(row) => row.unit || 'unknown'}
         size="small"

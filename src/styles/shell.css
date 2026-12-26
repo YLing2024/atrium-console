@@ -80,6 +80,16 @@
   color: inherit;
 }
 
+/* antd 默认给 icon 与文字之间加 margin，这里与 flex gap 二选一，避免间距变成两倍。 */
+.sidenav-menu.ant-menu .ant-menu-item .anticon + span {
+  margin-inline-start: 0;
+}
+
+.sidenav-drawer .sidenav-menu.ant-menu .ant-menu-item {
+  height: 46px;
+  line-height: 46px;
+}
+
 .sidenav-menu.ant-menu .ant-menu-item:hover:not(.ant-menu-item-selected) {
   background: var(--admin-surface-2);
   color: var(--admin-text);
@@ -121,11 +131,6 @@
 
 .sidenav-drawer .sidenav-theme .ant-segmented {
   display: flex;
-}
-
-.sidenav-drawer .sidenav-menu.ant-menu .ant-menu-item {
-  height: 46px;
-  line-height: 46px;
 }
 
 /* ---------- 顶栏 ---------- */

@@ -11,6 +11,7 @@ import type { TableColumnsType } from 'antd';
 import type { SystemPortInfo } from '../api';
 import { filterPorts, type PortFilter } from '../monitorTable';
 
+/** MonitorPortTableProps 组件 props。 */
 export interface MonitorPortTableProps {
   /** 全部监听项 */
   ports: SystemPortInfo[];
@@ -91,35 +92,37 @@ export default function MonitorPortTable({ ports, error, loading }: MonitorPortT
   return (
     <Card
       className="monitor-card monitor-table-card"
-      title="端口"
+      title={
+        <span className="monitor-card-heading">
+          端口
+          <span className="monitor-card-sub monitor-num">共 {ports.length} 条</span>
+        </span>
+      }
       extra={
-        <Typography.Text type="secondary" className="monitor-num">
-          共 {ports.length} 条
-        </Typography.Text>
+        <div className="monitor-table-tools">
+          <Segmented
+            size="small"
+            value={filter}
+            onChange={(value) => setFilter(String(value) as PortFilter)}
+            options={[
+              { label: '全部', value: 'all' },
+              { label: 'TCP', value: 'tcp' },
+              { label: 'UDP', value: 'udp' },
+              { label: '仅监听', value: 'listen' }
+            ]}
+          />
+          <Input
+            allowClear
+            size="small"
+            placeholder="搜索端口 / 进程 / 地址"
+            aria-label="搜索端口、进程或监听地址"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="monitor-table-search"
+          />
+        </div>
       }
     >
-      <div className="monitor-table-tools">
-        <Segmented
-          size="small"
-          value={filter}
-          onChange={(value) => setFilter(String(value) as PortFilter)}
-          options={[
-            { label: '全部', value: 'all' },
-            { label: 'TCP', value: 'tcp' },
-            { label: 'UDP', value: 'udp' },
-            { label: '仅监听', value: 'listen' }
-          ]}
-        />
-        <Input
-          allowClear
-          size="small"
-          placeholder="搜索端口 / 进程 / 地址"
-          aria-label="搜索端口、进程或监听地址"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="monitor-table-search"
-        />
-      </div>
       {error ? (
         <Typography.Text type="secondary" className="monitor-audit-note">
           {error}
