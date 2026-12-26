@@ -93,6 +93,10 @@ function errorLine(message?: string) {
   );
 }
 
+/**
+ * 站点只读面板：nginx server 块 / 证书 / 备份三张表。
+ * @param props.active 该 Tab 是否激活（默认 true）；首次激活后加载一次，刷新按钮强制重取
+ */
 export default function Sites({ active = true }: { active?: boolean }) {
   const [sites, setSites] = useState<SiteRow[]>([]);
   const [certs, setCerts] = useState<CertRow[]>([]);

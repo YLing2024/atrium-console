@@ -9,7 +9,7 @@
  * 本组件刻意不渲染 `input`：表单只在各自的独立工具页出现。
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Alert, Card, Empty, List, Skeleton, Space, Tag, Typography } from 'antd';
+import { Alert, Empty, List, Skeleton, Space, Tag, Typography } from 'antd';
 import { AppstoreOutlined, InboxOutlined, LockOutlined, SendOutlined } from '@ant-design/icons';
 import { getTools, type ToolItem } from '../api';
 import { navigate } from '../router';

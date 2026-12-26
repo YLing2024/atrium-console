@@ -6,7 +6,10 @@ import { navigate } from '../router';
  * Ctrl+K 命令面板：全局命令列表（antd Modal + Input + List）。
  *
  * 键盘：↑↓ 选择 / Enter 执行 / Esc 关闭；点击条目同样执行。
- * props 均为回调：onClose 关闭、onSwitchTab 切换 Tab、onShowReset 打开重置验证器、onLogout 退出登录。
+ * @param props.onClose 关闭面板（必填）
+ * @param props.onSwitchTab 切换到指定 Tab（必填）
+ * @param props.onShowReset 打开重置验证器弹窗（必填）
+ * @param props.onLogout 退出登录（必填）
  */
 export default function CommandPalette({
   onClose,

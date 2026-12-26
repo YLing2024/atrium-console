@@ -55,6 +55,10 @@ function percentile(sorted: number[], p: number): number {
   return sorted[idx];
 }
 
+/**
+ * 指标下钻页：主趋势图、分位数统计与基线异常点。
+ * @param props.metric 路由 `/metrics/:key` 的指标标识（未知值回退 CPU）
+ */
 export default function MetricsDetail({ metric }: { metric: string }) {
   const spec = SPECS[metric] ?? SPECS.cpu;
   const { token } = theme.useToken();
